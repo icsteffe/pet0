@@ -22,3 +22,16 @@ notebooks/.ipynb_checkpoints/
 .idea/
 Thumbs.db
 .DS_Store
+
+# experiment outputs: W&B run dirs, feature caches, checkpoints
+/outputs/
+wandb/
+
+# per-user compute settings and GPUHub sync state
+.userenv
+.gpuhub/
+
+# LaTeX build output; figures that show cat photos stay out of git
+/docs/build/
+/docs/report/img/private/
+/docs/slides/img/private/

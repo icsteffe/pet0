@@ -1,0 +1,3 @@
+id: e02
+method: majority
+notes: Sanity floor. Always predicts the training prior (about 59 % Sunny). Every method must beat it.

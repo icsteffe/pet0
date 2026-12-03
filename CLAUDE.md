@@ -43,17 +43,66 @@ in `docs/api_findings.md`):
 Gates: see the phased plan in the brief. Phase 0 → 1 (data) → 2 (model) → 3 (shadow mode,
 dry-run 2 weeks) → 4 (auto-correct). Don't skip gates.
 
+**Exploratory experiments run in parallel with phase 0.** Tracks A (classic CV), B (deep
+learning) and C (3D body scan / fur-patch map) run on the labelled *personal* photos
+(`data/splits/personal_v1.csv`). Those numbers are a **dev benchmark only** and count toward no
+gate. Gate 2 is still measured on the frozen Luma test set. Roadmap: `docs/experiments/README.md`.
+
+## Documentation (definition of done)
+Progress becomes a German report and slides (LaTeX, HSLU look). Docs are updated **in the same
+change** as the code, not afterwards:
+- Every experiment has `docs/experiments/<id>_<slug>.md` (copied from `_template.md`) covering the
+  goal, setup, W&B links, a results table and the conclusion, plus a row in the index
+  `docs/experiments/README.md`. An experiment isn't done until its note has real numbers.
+- Once a result is final, update its section in `docs/report/include/*.tex` (German) and remove
+  the `\pending{}` box. The slides (`docs/slides/slides.tex`) take their content from the report.
+- Keep `TODO.md` and `docs/api_findings.md` current. Commit plots that show no cats to
+  `docs/report/img/`. Figures that show cat photos go to `img/private/` (gitignored, rule 4), and
+  the report shows them via `\privatefigure`.
+- Build the report and slides with `latexmk -cd docs/report/report.tex` and
+  `latexmk -cd docs/slides/slides.tex` (xelatex + biber, output in `docs/build/`, gitignored).
+- Language: code, comments, experiment notes and this file in English; report and slides in German.
+
+## Experiment tracking (W&B)
+- `src/sunnynui/tracking.py` reads `.env`: `WANDB_API` (key), `WANDB_TEAM` (**team** entity, e.g.
+  `janick-steffen-hslu`, not the `-org` organization) and `WANDB_PROJECT`. `WANDB_NAME` is not
+  exported, because W&B would use it as the name of every run.
+- Experiment IDs: `e` data/infra, `a` classic CV, `b` deep learning, `c` 3D, each numbered on its
+  own. The ID is the W&B `group`, the tag, the config prefix (`configs/<id>_*.yaml`) and the
+  note's name. Run names list the method and its parameters (`a01-color-hist-C1.00-...`).
+- All methods use the same splits and `src/sunnynui/evaluate.py` and output `p(sunny)` per image.
+  Report balanced accuracy and mean ± std over the 5 folds. **Touch the frozen test split only
+  with `--final`**, once per method, at the end.
+- Upload metrics, configs and manifests only, never images (they are private).
+
+## Compute (GPUhub)
+- GPU-heavy work (fine-tuning, 3D reconstruction) runs on the HSLU GPUhub (A16), never locally.
+  The setup is ported from the SAC0 project: `scripts/gpuhub.py` (sync/run/logs/pull/push),
+  `scripts/compute.py` (runs where `.userenv` says), `.userenv` from `.userenv.template`
+  (`PETS_COMPUTE=gpuhub|local`). See `scripts/README.md`.
+- Load models on `sunnynui.utils.userenv.device()`. A missing device is an error, not a CPU fallback.
+- The Docker container (final product) runs locally, because GPUhub cannot run containers.
+
 ## Repository layout (target)
 ```
 .
 ├── CLAUDE.md
 ├── README.md
 ├── pyproject.toml            # uv-managed, Python 3.11+
-├── .env.example              # PETLIBRO_EMAIL, PETLIBRO_PASSWORD, PETLIBRO_REGION=US, WRITE_ENABLED=false
-├── .gitignore                # .env, data/, models/, *.mitm, notebooks/.ipynb_checkpoints
+├── .env.example              # Petlibro, WANDB_*, gpuhub_token; WRITE_ENABLED=false
+├── .gitignore                # .env, data/, models/, outputs/, .userenv, docs/build/, img/private/
+├── .userenv.template         # where model work runs (GPUhub / local), device per place
+├── .latexmkrc                # xelatex + biber for report and slides
+├── configs/                  # one YAML per experiment run: <id>_<slug>.yaml
+├── scripts/                  # gpuhub.py, compute.py (ported from SAC0), README.md
+├── docker/                   # final service image (once the poller exists)
+├── outputs/                  # gitignored: W&B run dirs, feature cache, OOF predictions
 ├── docs/
 │   ├── api_findings.md       # endpoints, payloads (redacted), what works / what doesn't
-│   └── labelling_guide.md    # how Sunny vs Nui are told apart (markings, tail, size...)
+│   ├── labelling_guide.md    # how Sunny vs Nui are told apart (markings, tail, size...)
+│   ├── experiments/          # README.md (index + roadmap), _template.md, <id>_<slug>.md
+│   ├── report/               # German report: report.tex, include/*.tex, img/, bibliography.bib
+│   └── slides/               # German Beamer slides, HSLU theme.tex
 ├── notebooks/                # exploration only; promote stable code into src/
 │   ├── 00_api_exploration.ipynb
 │   ├── 01_dataset_overview.ipynb
@@ -66,7 +115,12 @@ dry-run 2 weeks) → 4 (auto-correct). Don't skip gates.
 │   ├── data/
 │   │   ├── sync.py           # pull new visits + images into data/raw/luma/<visit_id>/
 │   │   ├── import_photos.py  # import personal photos into data/raw/personal/
-│   │   └── dataset.py        # build splits from labels; split BY VISIT, never by frame
+│   │   └── dataset.py        # manifest + frozen splits; split BY VISIT / near-duplicate group
+│   ├── experiments/
+│   │   ├── run.py            # 5-fold CV of one config, logged to W&B; --final for the test split
+│   │   └── methods.py        # METHODS registry: fit(paths, labels) / predict_proba(paths)
+│   ├── tracking.py           # W&B init, run names, .env mapping
+│   ├── utils/userenv.py      # .userenv settings, device()
 │   ├── vision/
 │   │   ├── detect.py         # crop the cat (e.g. pretrained detector) before classifying
 │   │   ├── embed.py          # frozen backbone embeddings (DINOv2 / EfficientNet)
@@ -75,7 +129,7 @@ dry-run 2 weeks) → 4 (auto-correct). Don't skip gates.
 │   ├── service/
 │   │   ├── poller.py         # loop: new visits -> predict -> decide -> writer or review queue
 │   │   └── review.py         # simple review queue (CSV/SQLite) feeding back into labels
-│   └── evaluate.py           # metrics vs. Luma's own labels on the frozen test set
+│   └── evaluate.py           # shared metrics for all methods (+ later: vs. Luma's own labels)
 ├── data/                     # gitignored
 │   ├── raw/luma/  raw/personal/
 │   ├── labels/visits.csv     # visit_id, cat in {sunny, nui, unknown}, labelled_by, date
@@ -108,8 +162,14 @@ Success criteria: ≥ 95% accuracy, ≤ 10% abstain, < 2% wrong auto-corrections
 
 ## Commands
 ```bash
-uv sync                                    # install
+uv sync --group train --group dl          # install (train = experiments + classic CV, dl = torch)
 uv run pytest                              # tests (no network)
+uv run ruff check . && uv run ruff format .
+uv run python -m sunnynui.data.dataset build            # manifest + frozen splits (once)
+uv run python -m sunnynui.experiments.run -c configs/a01_color_hist.yaml [--set C=10] [--final]
+uv run python -m scripts.compute -- uv run python -m sunnynui.experiments.run -c configs/b02_...yaml
+uv run python -m scripts.gpuhub status | sync --env | jobs | logs <job> -f | pull outputs/runs
+latexmk -cd docs/report/report.tex && latexmk -cd docs/slides/slides.tex
 uv run python -m sunnynui.data.sync --since 7d          # pull visits + images (read-only)
 uv run python -m sunnynui.vision.train --config configs/baseline.yaml
 uv run python -m sunnynui.evaluate --split test
@@ -123,6 +183,8 @@ uv run python -m sunnynui.service.poller --apply        # only after Gate 3 pass
 - Tests mock every Petlibro request; no test may hit the real API.
 - Log API payloads only after redacting tokens, emails and device serials.
 - Notebooks are for exploration; once something works, move it into `src/` with a test.
+- Keep it simple: use existing libraries (OpenCV, scikit-image, scikit-learn, timm, Open3D)
+  rather than writing what already exists. Add a method as a class plus one line in `METHODS`.
 - Communicate with the user in English or German, whichever he writes in.
 
 ## References

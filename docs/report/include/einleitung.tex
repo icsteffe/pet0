@@ -1,0 +1,25 @@
+\chapter{Einleitung}
+\label{ch:einleitung}
+
+\section{Ausgangslage}
+Die Katzentoilette Petlibro Luma erkennt mit einer Kamera, welche Katze sie benutzt. Für die
+zwei sehr ähnlich aussehenden Katzen Sunny und Nui liegt die eingebaute Erkennung bei etwa
+\SI{60}{\percent} -- kaum besser als Raten. Falsch zugeordnete Besuche lassen sich in der App
+von Hand korrigieren.
+
+\section{Ziel}
+\begin{itemize}
+	\item Ein eigener Klassifikator, der Sunny und Nui auf Luma-Bildern mit mindestens
+	      \SI{95}{\percent} Genauigkeit unterscheidet und bei höchstens \SI{10}{\percent} der
+	      Besuche auf eine Entscheidung verzichtet.
+	\item Ein Vergleich von klassischer \gls{cv} und Deep Learning auf denselben Daten.
+	\item Eine Machbarkeitsstudie zur 3D-Rekonstruktion eines Katzengesichts mit dem Smartphone.
+	\item Ein Docker-Dienst, der falsch zugeordnete Besuche in der Petlibro-Cloud korrigiert.
+\end{itemize}
+
+\section{Abgrenzung}
+Das Gerät selbst wird nie verändert: keine Firmware, keine Gerätebefehle. Die Kamera ist Teil
+des Sicherheitssystems, das die Trommel stoppt, solange eine Katze drin ist. Der Dienst liest
+nur Besuchsdaten und ändert nur die Katzenzuordnung vergangener Besuche.
+
+\pending{Forschungsfragen schärfen, sobald erste Resultate vorliegen.}

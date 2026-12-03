@@ -1,0 +1,36 @@
+\chapter{A: Klassische Computer Vision}
+\label{ch:klassisch}
+
+\section{Farbhistogramme (\expref{a01})}
+Reichen die Fellfarben allein? Jedes Bild wird auf \SI{512}{\px} verkleinert, in HSV oder Lab
+umgerechnet und als gemeinsames 3D-Histogramm mit $8 \times 4 \times 4$ Klassen beschrieben
+(Hellinger-normiert). Klassifiziert wird mit einer kalibrierten RBF-\gls{svm}.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lccc}
+		\toprule
+		Verfahren                & Genauigkeit       & Bal. Genauigkeit  & AUC   \\
+		\midrule
+		Mehrheitsklasse (\expref{e02}) & $0.591 \pm 0.011$ & $0.500$           & 0.500 \\
+		Farbhistogramm HSV       & $0.724 \pm 0.093$ & $0.686 \pm 0.105$ & 0.805 \\
+		Farbhistogramm Lab       & $0.624 \pm 0.062$ & $0.566 \pm 0.085$ & 0.666 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Farbhistogramme, 5-fache Kreuzvalidierung auf den Entwicklungsdaten.}
+	\label{tab:a01}
+\end{table}
+
+Farbe trägt ein klares Signal, reicht aber bei Weitem nicht für \SI{95}{\percent}. Die
+Streuung zwischen den Folds ist gross. Auf den Infrarot-Nachtbildern der Luma fehlt Farbe ganz --
+Textur und Form (\gls{sift}, \gls{hog}, \gls{lbp}) müssen den Rest leisten.
+
+\section{SIFT und Bag of Visual Words (\expref{a02})}
+Nach \textcite{csurka2004bovw} mit Deskriptoren von \textcite{lowe2004sift}.
+\pending{\gls{sift}-Deskriptoren, Vokabular mit k-Means, Histogramm + $\chi^2$-\gls{svm}; Sweep über $k$.}
+
+\section{Textur: HOG und LBP (\expref{a03})}
+\pending{Fellmuster als Textur.}
+
+\section{Gesichtsausschnitt mit Haar-Kaskade (\expref{a04})}
+\pending{Ganzes Bild gegen Ausschnitt des Katzengesichts.}

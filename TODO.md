@@ -3,4 +3,22 @@
 ## e01 - first experiment labeling my cats with Label Studio
 - [x] labeling my cats: create a simple html UI that shows sequentially every picture on the folder my_pets on label studio, this lets me then toggle with s for sunny and n for nui. This should then save the cats picture into the correct folder (cat_nui and cat_sunny).
 
+## e02 - experiment infrastructure
+- [x] documentation scaffold: German report + slides (HSLU look), experiment notes
+- [x] manifest + leak-free frozen splits (near-duplicate groups)
+- [x] W&B tracking, shared metrics, runner with 5-fold CV; majority baseline
+- [x] GPUhub runner ported from SAC0
+- [ ] fix `WANDB_TEAM` in `.env` to the team entity `janick-steffen-hslu` (not `-org`)
+- [ ] add `gpuhub_token` to `.env`, then run the GPUhub setup in scripts/README.md
+
+## Next experiments (see docs/experiments/README.md)
+- [x] a01 colour histogram
+- [ ] b01 frozen embeddings (ResNet-50, DINOv2, CLIP) + linear probe
+- [ ] a02 SIFT + BoVW sweep
+- [ ] b02 fine-tuning on GPUhub
+- [ ] c01 body scan: export the iPhone LiDAR scan (.obj/.ply with texture) into data/raw/3d/
+
+## Later
+- [ ] Docker image for the correction service (after phase 0 / poller)
+
 # CLAUDE.md todos here

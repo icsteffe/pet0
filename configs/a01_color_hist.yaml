@@ -1,0 +1,8 @@
+id: a01
+method: color_hist
+params:
+  space: hsv        # hsv | lab
+  bins: [8, 4, 4]   # per channel
+  max_side: 512
+  C: 1.0
+notes: Can fur colour alone separate Sunny and Nui? Joint colour histogram + RBF-SVM.

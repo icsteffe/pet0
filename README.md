@@ -6,9 +6,31 @@ Petlibro Luma litter-box images. See [CLAUDE.md](CLAUDE.md) for goals, hard rule
 ## Setup
 
 ```bash
-uv sync
-cp .env.example .env   # fill in credentials of the dedicated Petlibro sub-account
+uv sync --group train --group dl
+cp .env.example .env            # Petlibro sub-account, W&B (team entity!), gpuhub_token
+cp .userenv.template .userenv   # where heavy jobs run (GPUhub by default)
 uv run pytest
+```
+
+## Experiments
+
+Roadmap and results: [docs/experiments/README.md](docs/experiments/README.md). Each run is logged
+to W&B and scored on the same leak-free folds:
+
+```bash
+uv run python -m sunnynui.data.dataset build                       # once: manifest + frozen splits
+uv run python -m sunnynui.experiments.run -c configs/a01_color_hist.yaml
+uv run python -m sunnynui.experiments.run -c configs/a01_color_hist.yaml --set space=lab
+WANDB_MODE=offline uv run python -m sunnynui.experiments.run -c ...   # without network
+```
+
+GPU jobs go to the HSLU GPUhub: [scripts/README.md](scripts/README.md).
+
+## Report and slides (German, HSLU look)
+
+```bash
+latexmk -cd docs/report/report.tex   # -> docs/build/report.pdf
+latexmk -cd docs/slides/slides.tex   # -> docs/build/slides.pdf
 ```
 
 ## Label personal photos (e01)

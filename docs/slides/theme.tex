@@ -1,0 +1,153 @@
+% The look of the HSLU PowerPoint template for Beamer: Verdana, white background,
+% the frame title top left in black, a footer with the HSLU wordmark, the date
+% and the page number. Measures are taken from the template's master slide and
+% scaled to the 160 x 90 mm page of Beamer. Loaded with \input by the
+% slides in docs/slides (copied from the SAC0 project).
+
+% mathspec loads fontspec and puts digits, Latin and Greek letters of formulas in the
+% text font, so formulas match the slides. Beamer must leave the maths fonts alone.
+\usefonttheme{professionalfonts}
+\usepackage{mathspec}
+\IfFontExistsTF{Verdana}{%
+	\setsansfont{Verdana}%
+	\setmathsfont(Digits,Latin,Greek){Verdana}%
+	\setmathrm{Verdana}%
+}{%
+	\setsansfont{texgyreheros}[
+		Extension = .otf,
+		UprightFont = *-regular,
+		BoldFont = *-bold,
+		ItalicFont = *-italic,
+		BoldItalicFont = *-bolditalic
+	]%
+	\setmathsfont(Digits,Latin){texgyreheros}[
+		Extension = .otf,
+		UprightFont = *-regular,
+		ItalicFont = *-italic
+	]%
+}
+% Formulas sit close to the text around them.
+\AtBeginDocument{%
+	\setlength{\abovedisplayskip}{3pt}%
+	\setlength{\belowdisplayskip}{3pt}%
+	\setlength{\abovedisplayshortskip}{2pt}%
+	\setlength{\belowdisplayshortskip}{2pt}%
+}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{siunitx}
+\sisetup{
+	mode = text,
+	reset-text-family = false,
+	range-phrase = {--},
+	range-units = single
+}
+\DeclareSIUnit{\px}{px}
+\usepackage{csquotes}
+
+\graphicspath{{./img/}{./img/private/}{../report/img/}{../report/img/private/}}
+
+% Colours of the template's theme "HSLU Farben"
+\definecolor{hslublue}{HTML}{77C5D8}
+\definecolor{hslugreen}{HTML}{ADCA2A}
+\definecolor{hslupink}{HTML}{EC5A7A}
+\definecolor{hsluyellow}{HTML}{FCC300}
+\definecolor{hslugrey}{HTML}{808080}
+\definecolor{hslulight}{HTML}{F0F0F0}
+\definecolor{hslulink}{HTML}{206A8A}
+
+\setbeamercolor{normal text}{fg=black, bg=white}
+\setbeamercolor{structure}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{alerted text}{fg=hslulink}
+\setbeamercolor{footline}{fg=black}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=hslugrey}
+\setbeamercolor{bibliography entry note}{fg=hslugrey}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=6.6mm, text margin right=6.6mm}
+
+\setbeamerfont{frametitle}{size=\LARGE}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamerfont{note page}{size=\small}
+\setbeamerfont{bibliography item}{size=\tiny}
+\setbeamerfont{bibliography entry author}{size=\tiny}
+\setbeamerfont{bibliography entry title}{size=\tiny}
+\setbeamerfont{bibliography entry location}{size=\tiny}
+\setbeamerfont{bibliography entry note}{size=\tiny}
+
+% The part a slide belongs to, as a coloured tag top right of the title, so the
+% parts stay apart through the whole talk. \topic{Segmentation}{hslublue} sets it
+% for the following slides, \topic{}{} clears it for slides that serve all parts.
+\def\topictag{}
+\def\topiccolor{hslugrey}
+\newcommand{\topic}[2]{\def\topictag{#1}\def\topiccolor{#2}}
+\newcommand{\topicbox}[2]{\tikz[baseline=-0.7ex]\node[fill=#2!40, rounded corners=1pt,
+	font=\footnotesize, inner sep=2.5pt]{#1};}
+
+% Title top left as in the template, the content starts a little lower.
+\setbeamertemplate{frametitle}{%
+	\vspace*{5mm}%
+	{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+		\ifx\topictag\empty\else\hfill\topicbox{\topictag}{\topiccolor}\fi\par}%
+	\vspace*{1mm}%
+}
+
+% Wordmark and date bottom left, page number bottom right.
+\setbeamertemplate{footline}{%
+	\usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+	\hbox to \paperwidth{%
+		\hspace*{6.6mm}%
+		\raisebox{-0.15mm}{\includegraphics[height=1.9mm]{hslu_wordmark.pdf}}%
+		\hspace*{3mm}\insertdate\hfill
+		Seite \insertframenumber\hspace*{6.6mm}}%
+	\vspace*{3.5mm}%
+}
+
+% Lists as in the template: a short dash, generous line spacing.
+\setbeamertemplate{itemize item}{\raisebox{0.28em}{\rule{0.55em}{0.6pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.28em}{\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.2em}
+\setbeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.7ex}}
+\setbeamertemplate{itemize/enumerate subbody begin}{\setlength{\itemsep}{0.2ex}\small}
+
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+
+% Title slide after the template's layout "Titelfolie 3": logo top left, the
+% texts on the left, the picture bottom right up to the page edges.
+\newcommand{\titlepicture}{}
+\setbeamertemplate{title page}{%
+	\begin{tikzpicture}[remember picture, overlay]
+		\node[anchor=north west, inner sep=0] at ([xshift=6.6mm, yshift=-5.6mm]current page.north west)
+			{\includegraphics[width=26.3mm]{hslu_logo.pdf}};
+		\ifx\titlepicture\empty\else
+		\node[anchor=south east, inner sep=0] at (current page.south east)
+			{\IfFileExists{\titlepicture}{\includegraphics[height=68mm]{\titlepicture}}{}};
+		\fi
+		\node[anchor=north west, inner sep=0, text width=78mm, align=left] at ([xshift=6.6mm, yshift=-19mm]current page.north west)
+			{\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par
+			 \vspace{4mm}\usebeamerfont{subtitle}\insertsubtitle};
+		\node[anchor=south west, inner sep=0, text width=78mm, align=left] at ([xshift=6.6mm, yshift=13mm]current page.south west)
+			{\small\textbf{\insertinstitute}\par\vspace{0.8mm}\footnotesize\insertdate};
+		\node[anchor=south west, inner sep=0] at ([xshift=6.6mm, yshift=3.6mm]current page.south west)
+			{\includegraphics[height=1.9mm]{fh_zentralschweiz.png}};
+	\end{tikzpicture}%
+}
+\setbeamerfont{title}{size=\LARGE}
+\setbeamerfont{subtitle}{size=\normalsize}
+
+% A result that is not there yet, as in the report. None may be left on the day.
+\newcommand{\pending}[1]{\par\noindent\fcolorbox{orange}{orange!10}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Offen:} #1}}\par}
+
+% A short source line at the bottom of the content.
+\newcommand{\source}[1]{\par\vfill{\tiny\color{hslugrey}#1\par}}

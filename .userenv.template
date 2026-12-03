@@ -1,0 +1,33 @@
+# Where model work runs and on which device. Copy this file to .userenv (not in git)
+# and adjust it; see src/sunnynui/utils/userenv.py. An environment variable of the same
+# name overrides a line here for one command, for example PETS_COMPUTE=local.
+# Ported from the SAC0 project.
+#
+# Two ready setups follow. Keep one active and the other commented out.
+#
+# Places: "local" is this machine, "gpuhub" a job or notebook on GPUHub, "docker"
+# the container of the final service. Devices: auto (cuda, then mps, then cpu), cuda,
+# mps or cpu. A device that is not there is an error, not a silent CPU fallback.
+
+# ---- Option 1: training on GPUHub, everything else here (default) -------------------
+# Fine-tuning (b02), 3D reconstruction (c02) and anything else heavy runs on the A16
+# through python -m scripts.compute. Classic CV and embeddings may still run here.
+PETS_COMPUTE=gpuhub
+PETS_DEVICE_LOCAL=auto
+PETS_DEVICE_GPUHUB=cuda
+PETS_DEVICE_DOCKER=cpu
+PETS_DOCKER_HOST=local
+PETS_DOCKER_TORCH=cpu
+
+# ---- Option 2: everything here --------------------------------------------------------
+# No GPUHub: jobs run on this machine, on its GPU if it has one, else the CPU.
+# PETS_COMPUTE=local
+# PETS_DEVICE_LOCAL=auto
+# PETS_DEVICE_GPUHUB=cuda
+# PETS_DEVICE_DOCKER=auto
+# PETS_DOCKER_HOST=local
+# PETS_DOCKER_TORCH=cpu
+
+# ---- Shared by both ---------------------------------------------------------------------
+PETS_DOCKER_IMAGE=sunnynui:latest
+PETS_DOCKER_PORT=8000

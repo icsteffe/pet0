@@ -1,0 +1,69 @@
+% Präsentation Sunny & Nui -- HSLU CVAI.
+%
+%     latexmk -cd docs/slides/slides.tex        (xelatex, PDF in docs/build/)
+%
+% HSLU-Look aus theme.tex (übernommen aus SAC0). Inhalte kommen aus dem Bericht
+% (docs/report/include/); Abbildungen werden mit ihm geteilt (graphicspath in theme.tex).
+\documentclass[aspectratio=169, 11pt, t]{beamer}
+
+\input{theme}
+\usepackage[ngerman]{babel}
+
+\title{Sunny \& Nui}
+\subtitle{Zwei ähnliche Katzen auf Bildern einer smarten Katzentoilette unterscheiden}
+\author{Janick Steffen}
+\institute{Hochschule Luzern -- Informatik, CVAI}
+\date{\today}
+% \renewcommand{\titlepicture}{title_cats.jpg}   % liegt in img/private/, nicht in git
+
+\begin{document}
+
+\begin{frame}[plain]
+	\titlepage
+\end{frame}
+
+\begin{frame}{Problem}
+	\begin{itemize}
+		\item Petlibro Luma erkennt Sunny und Nui nur zu etwa \SI{60}{\percent} richtig
+		\item Ziel: $\geq$ \SI{95}{\percent} Genauigkeit bei $\leq$ \SI{10}{\percent} Enthaltungen
+		\item Falsche Zuordnungen automatisch korrigieren -- ohne das Gerät anzufassen
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Daten}
+	\pending{Bilder pro Klasse, Gruppen gegen Datenlecks, Folds (e02).}
+\end{frame}
+
+\topic{A: Klassische CV}{hslublue}
+\begin{frame}{Klassische CV: SIFT + Bag of Visual Words}
+	\pending{Pipeline-Skizze und Resultate a01--a04.}
+\end{frame}
+
+\topic{B: Deep Learning}{hslugreen}
+\begin{frame}{Deep Learning: Transfer Learning}
+	\pending{Embeddings (b01), Fine-Tuning (b02), Grad-CAM (b04).}
+\end{frame}
+
+\topic{C: 3D}{hslupink}
+\begin{frame}{3D-Körperscan und Fellflecken-Karte}
+	\begin{itemize}
+		\item Gesichtsscan scheitert: Katzen bewegen sich, schlafend verdecken sie das Gesicht
+		\item Neu: Körper scannen, Fellflecken segmentieren, als 2D-Vorlagen rendern
+	\end{itemize}
+	\pending{Scan, Fleckenmodell, Abgleich mit Kamerabildern (c01--c04).}
+\end{frame}
+
+\topic{}{}
+\begin{frame}{Vergleich}
+	\pending{A gegen B gegen Luma auf denselben Daten.}
+\end{frame}
+
+\begin{frame}{Produkt: Korrekturdienst im Docker-Container}
+	\pending{Ablauf: Besuch abholen, vorhersagen, korrigieren oder zur Prüfung vorlegen.}
+\end{frame}
+
+\begin{frame}{Fazit}
+	\pending{Ziele erreicht? Lessons learned.}
+\end{frame}
+
+\end{document}

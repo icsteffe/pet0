@@ -1,0 +1,148 @@
+% Abschlussbericht Sunny & Nui -- HSLU CVAI.
+%
+%     latexmk -cd docs/report/report.tex        (pdflatex + biber, PDF in docs/build/)
+%
+% Layout nach dem AICH-Report-Template der HSLU (übernommen aus dem SAC0-Projekt).
+% Kapitel liegen in include/, Bilder in img/. Bilder mit Katzenfotos gehören nach
+% img/private/ (nicht in git, Regel 4 in CLAUDE.md); fehlt ein solches Bild, zeigt
+% \privatefigure einen Platzhalter, damit der Bericht trotzdem baut.
+\documentclass[a4paper, 11pt]{scrreprt}
+
+%%% PAKETE %%%
+% Helvetica als Schrift, wie im HSLU-Template. Gebaut wird mit XeLaTeX (.latexmkrc),
+% dort ist TeX Gyre Heros der Helvetica-Klon; pdflatex geht weiterhin.
+\usepackage{iftex}
+\ifPDFTeX
+	\usepackage[utf8]{inputenc}
+	\usepackage[T1]{fontenc}
+	\usepackage[scaled]{helvet}
+\else
+	\usepackage{fontspec}
+	\setsansfont{texgyreheros}[
+		Extension = .otf,
+		UprightFont = *-regular,
+		BoldFont = *-bold,
+		ItalicFont = *-italic,
+		BoldItalicFont = *-bolditalic
+	]
+\fi
+\renewcommand\familydefault{\sfdefault}
+\usepackage[ngerman]{babel}
+
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{pdfpages}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{siunitx}
+\sisetup{
+	mode = text,
+	reset-text-family = false,
+	range-phrase = {--},
+	range-units = single,
+	locale = DE
+}
+\DeclareSIUnit{\px}{px}
+\usepackage{csquotes}
+\usepackage{xcolor}
+\usepackage[absolute]{textpos}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+\usepackage{glossaries}
+\setacronymstyle{long-short}
+
+\usepackage[
+	backend=biber,
+	style=apa
+]{biblatex}
+\addbibresource{bibliography.bib}
+
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+%%% FARBEN DES HSLU-TEMPLATES %%%
+\definecolor{hslublue}{HTML}{77C5D8}
+\definecolor{hslugreen}{HTML}{ADCA2A}
+\definecolor{hslupink}{HTML}{EC5A7A}
+\definecolor{hsluyellow}{HTML}{FCC300}
+\definecolor{hslugrey}{HTML}{808080}
+
+%%% BEFEHLE %%%
+% Ein Ergebnis, das noch fehlt. Am Ende darf keine dieser Boxen mehr übrig sein.
+\newcommand{\pending}[1]{\par\noindent\fcolorbox{orange}{orange!10}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{Offen:} #1}}\par}
+
+% Bild mit Katzenfotos aus img/private/ (nicht in git), sonst ein Platzhalter.
+% \privatefigure[Breite]{datei}{Bildunterschrift}{label}
+\newcommand{\privatefigure}[4][\linewidth]{%
+	\begin{figure}[htbp]
+		\centering
+		\IfFileExists{img/private/#2}{%
+			\includegraphics[width=#1]{img/private/#2}%
+		}{%
+			\fbox{\parbox[c][4cm][c]{0.8\linewidth}{\centering\color{hslugrey}%
+				Privates Bild \texttt{img/private/\detokenize{#2}} fehlt in diesem Checkout.}}%
+		}
+		\caption{#3}
+		\label{#4}
+	\end{figure}}
+
+% Verweis auf ein Experiment-Protokoll (docs/experiments/) und seine W&B-Gruppe
+\newcommand{\expref}[1]{\texttt{#1}}
+
+\graphicspath{{./img/}}
+
+\makeglossaries
+\input{include/glossar}
+
+%%% METADATEN %%%
+\newcommand{\reporttitle}{Sunny \& Nui}
+\newcommand{\reportsubtitle}{Zwei ähnliche Katzen auf Bildern einer smarten Katzentoilette unterscheiden}
+\newcommand{\reportmodule}{CVAI -- Computer Vision}
+\newcommand{\reportauthor}{Janick Steffen}
+
+\begin{document}
+
+\include{include/titelseite}
+
+\pagenumbering{Roman}
+
+\include{include/erklaerung}
+
+\chapter*{Management Summary}
+\pending{Zusammenfassung, wird am Ende des Projekts geschrieben.}
+
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+
+\include{include/einleitung}
+\include{include/daten}
+\include{include/methodik}
+\include{include/a_klassische_cv}
+\include{include/b_deep_learning}
+\include{include/c_3d_rekonstruktion}
+\include{include/vergleich}
+\include{include/produkt}
+\include{include/fazit}
+
+\clearpage
+\pagenumbering{Roman}
+
+\appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+
+\printglossary[type=\acronymtype, title=Abkürzungen]
+\listoffigures
+\listoftables
+\printbibliography[title=Literatur]
+
+\include{include/anhang}
+
+\end{document}

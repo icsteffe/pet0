@@ -1,0 +1,21 @@
+\chapter{Methodik}
+\label{ch:methodik}
+
+\section{Gemeinsames Versuchsprotokoll}
+Alle Verfahren laufen auf denselben Folds und werden mit demselben Code bewertet. Jedes
+Verfahren liefert pro Bild eine Wahrscheinlichkeit $p(\text{Sunny})$. Daraus folgen:
+Genauigkeit, balancierte Genauigkeit, Recall pro Klasse, Makro-F1, ROC-AUC, Log-Loss,
+\gls{ece} und die Kurve aus Abdeckung und Genauigkeit (Genauigkeit, wenn die unsichersten
+Bilder ausgelassen werden).
+
+Kennzahlen werden als Mittelwert $\pm$ Standardabweichung über fünf Folds berichtet. Der
+eingefrorene Holdout wird nur einmal am Schluss pro Verfahren ausgewertet.
+
+\section{Experiment-Tracking}
+Jeder Lauf wird in Weights \& Biases protokolliert, gruppiert nach Experiment-ID, mit
+Konfiguration, Git-Commit und Hash des Daten-Manifests. Die Protokolle in
+\texttt{docs/experiments/} verweisen auf die Läufe.
+
+\section{Rechenumgebung}
+Leichte Verfahren laufen lokal auf der CPU, Training und 3D-Rekonstruktion auf dem GPUhub der
+HSLU (NVIDIA A16).

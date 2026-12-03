@@ -1,0 +1,40 @@
+\chapter{Daten}
+\label{ch:daten}
+
+\section{Persönliche Fotos}
+Smartphone-Fotos der beiden Katzen, mit einem eigenen Labelling-Werkzeug pro Bild als
+\emph{Sunny}, \emph{Nui} oder \emph{beide} markiert (Experiment \expref{e01}).
+
+Insgesamt 277 Fotos: 134 von Sunny, 93 von Nui und 50, auf denen beide zu sehen sind. Die
+Auflösung reicht von $768 \times 783$ bis $3840 \times 2160$ Pixel. Die Klassen sind leicht
+unausgeglichen (\SI{59}{\percent} Sunny); berichtet wird deshalb zuerst die balancierte Genauigkeit.
+
+\section{Luma-Bilder}
+\pending{Besuche und Schnappschüsse aus der Petlibro-Cloud, sobald Phase~0 (API) abgeschlossen ist.}
+
+\section{Aufteilung und Datenlecks}
+Fotos, die kurz nacheinander entstanden sind, sehen fast gleich aus. Liegen sie in Training
+und Test, misst man Auswendiglernen statt Erkennen. Nur 16 der 277 Fotos tragen noch einen
+EXIF-Zeitstempel, weil die meisten über einen Messenger exportiert wurden. Deshalb werden Fotos
+zusätzlich über einen Wahrnehmungs-Hash (\emph{difference hash}, 64 Bit) verglichen: Unterscheiden
+sich zwei Hashes in höchstens 10 Bit oder liegen zwei Zeitstempel höchstens \SI{30}{\second}
+auseinander, gehören die Fotos zur selben Gruppe. Aufgeteilt wird nur nach Gruppen -- analog zur
+Aufteilung nach Besuch bei den Luma-Daten (\expref{e02}).
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lrrr}
+		\toprule
+		Teil                 & Sunny & Nui & Fotos \\
+		\midrule
+		Entwicklung (5 Folds) & 107   & 74  & 181   \\
+		Test (eingefroren)   & 27    & 19  & 46    \\
+		Beide Katzen         & \multicolumn{2}{c}{--} & 50 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Aufteilung der persönlichen Fotos (Version \texttt{personal\_v1}).}
+	\label{tab:splits}
+\end{table}
+
+Es entstehen 233 Gruppen, 22 davon mit mehr als einem Foto. Die grösste umfasst 12 fast gleiche
+Aufnahmen derselben Serie. Keine Gruppe liegt in zwei Teilen oder zwei Folds.
