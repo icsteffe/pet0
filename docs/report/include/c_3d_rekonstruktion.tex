@@ -7,10 +7,45 @@ vom Gesicht auf den \emph{Körper}: Ist die Anordnung der Fellflecken eine stabi
 kommt ein 3D-Modell zurück in den 2D-Videostrom der Kamera?
 
 \section{Aufnahme (\expref{c01})}
-\pending{LiDAR-Scan einer ruhenden Katze; Alternative Video + \gls{sfm} (COLMAP). Erfolgsquote der Scans.}
+Beide Katzen wurden im Liegen gescannt und mit RealityCapture zu einem texturierten Modell
+rekonstruiert (OBJ mit $4096 \times 4096$-Textur, rund 160\,000--210\,000 Eckpunkte). Die
+Fellflecken sind auf der Oberfläche deutlich sichtbar. Die Ansicht von oben entspricht dem
+Blickwinkel der Luma-Kamera. Die App schliesst jedes Modell mit einem flachen Boden ab; Reste von
+Boden und Kissen hängen direkt an der Katze und werden in \expref{c02} abgeschnitten. Weil die beiden Katzen in verschiedenen Posen liegen, ist ein
+direkter 3D-Vergleich nicht sinnvoll -- die Fleckenkarte muss posenunabhängig sein oder in 2D
+verglichen werden (\expref{c04}, \expref{c05}).
 
 \section{Fellflecken im 3D-Modell (\expref{c02})}
-\pending{Farbclustering in Lab auf der texturierten Oberfläche.}
+Zuerst wird der Boden entfernt. Die Ebene wird an die nach unten zeigenden Dreiecke des
+Modellbodens angepasst (RANSAC, nur waagrechte Ebenen); alles bis knapp über der Liegefläche wird
+abgeschnitten -- bei Nui, die auf einem etwa \SI{7}{\centi\metre} hohen Kissen liegt, entsprechend
+höher. Ein einzelnes Texturpixel zeigt eher einzelne Haare und Schatten als einen Fleck. Die Farben
+werden deshalb im Lab-Raum über die Oberfläche geglättet (Voxel von \SI{5}{\milli\metre}, dann
+Nachbarn bis \SI{1}{\centi\metre}) und für beide Katzen gemeinsam mit k-Means in drei Klassen
+geteilt. Der Farbton (a, b) zählt dabei dreifach, damit sich Orange von Dunkelbraun trennt.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lccc}
+		\toprule
+		Katze & Dunkel & Orange & Weiss \\
+		\midrule
+		Nui   & \SI{83}{\percent} & \SI{12}{\percent} & \SI{5}{\percent} \\
+		Sunny & \SI{65}{\percent} & \SI{25}{\percent} & \SI{10}{\percent} \\
+		\bottomrule
+	\end{tabular}
+	\caption{Anteil der Fellklassen an der sichtbaren Oberfläche, je ein Scan pro Katze.}
+	\label{tab:c02}
+\end{table}
+
+\privatefigure[0.8\linewidth]{c02_patches.png}{Scan von oben (links) und Fellklassen dunkel,
+	orange, weiss (rechts); oben Nui, unten Sunny.}{fig:c02}
+
+Die Muster unterscheiden sich deutlich: Sunny trägt grosse orange Flächen an Flanke und Rücken und
+weisse Pfoten, Nui ist überwiegend dunkel mit kleinen orangen Sprenkeln. Die Anteile gelten aber nur
+für die sichtbare Oberfläche in \emph{einer} Pose. Auffällig ist der Widerspruch zum Farbhistogramm,
+das auf freigestellten Fotos auf Zufallsniveau lag (\expref{b03}); vermutlich überdecken dort
+Beleuchtung, grobe Farbklassen und einzelne Haare den Unterschied.
 
 \section{Vom 3D-Modell zu 2D-Vorlagen (\expref{c03})}
 \pending{Rendern aus Draufsicht-Posen wie bei der Luma; synthetische Bilder und Fleckenmasken.}

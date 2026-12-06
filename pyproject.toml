@@ -26,6 +26,10 @@ train = [
 ]
 # Deep learning (track B). On GPUHub (Linux) PyPI's torch is the CUDA build, here the CPU one.
 dl = ["torch>=2.5", "torchvision>=0.20", "timm>=1.0"]
+3d = [
+    "open3d>=0.20.0",
+    "trimesh>=5.2.2",
+]
 
 [build-system]
 requires = ["hatchling"]

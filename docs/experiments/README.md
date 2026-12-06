@@ -31,8 +31,8 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | b02 | Fine-tuning with augmentation | planned | |
 | [b03](b03_detector_crop.md) | Mask R-CNN cat crop / mask as preprocessing for all methods | done | DINOv2 + mask: bal. acc **0.971 ± 0.035**, AUC 1.00; a01 falls to chance |
 | b04 | Grad-CAM explanations | planned | |
-| c01 | iPhone LiDAR / photogrammetry body scan of a resting cat (findings so far) | in progress | face scans failed: movement, sleeping cats hide faces |
-| c02 | Fur-patch segmentation on the textured 3D body | planned | |
+| [c01](c01_body_scan.md) | Photogrammetry body scan of a resting cat | done | both cats scanned (RealityCapture, OBJ + 4096² texture); face scans had failed |
+| [c02](c02_fur_patches.md) | Fur-patch segmentation on the textured 3D body | done | dark / orange / white: Sunny 65/25/10 %, Nui 83/12/5 % (one pose each) |
 | c03 | Render the body model from Luma-like top-down views → 2D patch templates | planned | |
 | c04 | 2D fur-patch map in camera frames, matched against the templates | planned | |
 | c05 (stretch) | Pose fitting: render-and-compare of the 3D model to a frame | planned | |

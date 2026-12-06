@@ -20,7 +20,10 @@
 - [x] a02 SIFT + BoVW sweep (best: dense k=1024, 0.642 on masked cats)
 - [ ] b04 Grad-CAM / attention maps: which fur patches does DINOv2 use?
 - [ ] b02 fine-tuning on GPUhub
-- [ ] c01 body scan: export the iPhone LiDAR scan (.obj/.ply with texture) into data/raw/3d/
+- [x] c01 body scan: both cats in data/raw/3d/ (OBJ + texture)
+- [x] c02 fur patches in 3D (dark/orange/white maps for both cats)
+- [ ] c03 render top-down patch templates in Luma-like poses
+- [ ] quick test: orange/white share on masked photos with the c02 class centres (explains a01 at chance?)
 
 ## Later
 - [ ] Docker image for the correction service (after phase 0 / poller)

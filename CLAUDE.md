@@ -162,7 +162,7 @@ Success criteria: ≥ 95% accuracy, ≤ 10% abstain, < 2% wrong auto-corrections
 
 ## Commands
 ```bash
-uv sync --group train --group dl          # install (train = experiments + classic CV, dl = torch)
+uv sync --group train --group dl          # install (train = experiments + classic CV, dl = torch; add --group 3d for Open3D)
 uv run pytest                              # tests (no network)
 uv run ruff check . && uv run ruff format .
 uv run python -m sunnynui.data.dataset build            # manifest + frozen splits (once)

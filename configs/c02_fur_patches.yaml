@@ -1,0 +1,12 @@
+id: c02
+cats:                 # newest scan folder data/raw/3d/<cat>_<date>/ is used
+  nui:
+    floor_cut: 0.09   # m above the bottom cap: Nui lies on a ~7 cm cushion (peak of up-facing surface)
+  sunny:
+    floor_cut: 0.015  # lies directly on the floor
+params:
+  voxel: 0.005        # m, colour averaged per voxel first
+  radius: 0.01        # m, then over neighbouring voxels
+  k: 3                # dark / orange / white
+  ab_weight: 3.0      # hue (a, b) counts 3x lightness, so orange separates from dark brown
+notes: Fur-patch classes on the textured body scans; joint k-means in Lab over both cats.
