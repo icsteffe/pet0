@@ -1,0 +1,13 @@
+id: b06
+method: embedding
+params:
+  backbone: vit_small_patch14_dinov2.lvd142m
+  head: logreg
+  C: 1.0
+  max_side: 512
+  crop: mask          # b03: best and background-free
+data:
+  splits: data/splits/luma_v1.csv          # evaluate on Luma folds (frozen test untouched)
+  extra_train: data/splits/personal_v2.csv  # personal photos (dev part)
+  train_on: both      # own = Luma only | both = Luma + photos | extra = photos only (transfer)
+notes: DINOv2 + mask on real Luma frames, compared with the Luma's own guess on the same visits.

@@ -24,6 +24,7 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | [e02](e02_splits_tracking.md) | Manifest, leak-free splits, W&B tracking, majority baseline | done | floor: acc 0.591, bal. acc 0.500 |
 | [e03](e03_session_leak.md) | Same-session leak → splits personal_v2; first GPUhub job | done | leak inflated deep features ~10 pp |
 | [e04](e04_luma_visits.md) | Luma visits: read-only sync from the Petlibro cloud + per-visit labelling | done | 174 labelled (103 Sunny / 68 Nui / 3 unknown); **Luma itself: acc 0.620**, Sunny recall 0.50 |
+| [e05](e05_luma_splits.md) | Frozen Luma splits: test = most recent 20 % (34 visits), dev 5 folds, visits <15 min apart grouped | done | Luma itself: 0.650 dev / 0.500 test |
 | [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.720 ± 0.146 full image, **0.501 on cat pixels only** (b03): it learned the background |
 | [a02](a02_sift_bovw.md) | SIFT + Bag of Visual Words + χ² classifier | done | dense k=1024: bal. acc 0.667 full, 0.642 / AUC 0.770 with mask |
 | a03 | HOG + LBP texture + SVM | planned | |
@@ -32,6 +33,7 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | b02 | Fine-tuning with augmentation | planned | |
 | [b03](b03_detector_crop.md) | Mask R-CNN cat crop / mask as preprocessing for all methods | done | DINOv2 + mask: bal. acc **0.971 ± 0.035**, AUC 1.00; a01 falls to chance |
 | b04 | Grad-CAM explanations | planned | |
+| [b06](b06_luma_transfer.md) | DINOv2 + mask on real Luma frames; photo→Luma transfer; scene-only control | done (dev CV) | **acc 0.956 vs. Luma 0.648 on the same visits**; photos alone don't transfer (0.64) |
 | [c01](c01_body_scan.md) | Photogrammetry body scan of a resting cat | done | both cats scanned (RealityCapture, OBJ + 4096² texture); face scans had failed |
 | [c02](c02_fur_patches.md) | Fur-patch segmentation on the textured 3D body | done | dark / orange / white: Sunny 65/25/10 %, Nui 83/12/5 % (one pose each) |
 | c03 | Render the body model from Luma-like top-down views → 2D patch templates | planned | |

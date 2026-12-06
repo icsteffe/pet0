@@ -18,23 +18,35 @@ Besuchen seit Ende August hatten nur noch 174 ein Bild. Alle 174 wurden von Hand
 103 Sunny, 68 Nui und 3 unbrauchbar. Infrarot-Graubilder kamen nicht vor; die Toilette beleuchtet
 die Katze auch nachts, die Fellfarben bleiben sichtbar.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
 	\centering
-	\begin{tabular}{lcc}
-		\toprule
-		Gelabelt $\backslash$ Luma sagt & Nui & Sunny \\
-		\midrule
-		Nui (68)    & 54 & 14 \\
-		Sunny (103) & 51 & 52 \\
-		\bottomrule
-	\end{tabular}
+	\begin{subfigure}[b]{0.4\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{fig_luma_confusion.pdf}
+		\caption{Wahrheitsmatrix}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.58\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{fig_luma_recall.pdf}
+		\caption{Erkennungsrate pro Katze, Tag und Nacht}
+	\end{subfigure}
 	\caption{Eigene Erkennung der Luma gegen die manuellen Labels (171 eindeutige Besuche).}
-	\label{tab:luma}
-\end{table}
+	\label{fig:luma-confusion}
+\end{figure}
 
 Die Luma liegt bei \SI{62}{\percent} Genauigkeit (balanciert \SI{65}{\percent}) und bevorzugt
-deutlich Nui: Die Hälfte von Sunnys Besuchen wird Nui zugeordnet. Das ist die Messlatte für die
-eigenen Verfahren auf denselben Besuchen. Beim Labeln zeigte sich das Schultermuster als bestes
+deutlich Nui: Die Hälfte von Sunnys Besuchen wird Nui zugeordnet. Nachts kippt das Bild, dort
+verpasst sie eher Nui -- bei nur 33 Nachtbesuchen allerdings mit grosser Unsicherheit. Auch von
+Woche zu Woche schwankt die Trefferquote stark, zwischen \SI{45}{} und \SI{80}{\percent}
+(Abbildung~\ref{fig:luma-weekly}). Das ist die Messlatte für die eigenen Verfahren auf denselben
+Besuchen.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.8\linewidth]{fig_luma_weekly.pdf}
+	\caption{Genauigkeit der Luma pro Woche; gestrichelt: Zufall, gepunktet: Gesamtwert.}
+	\label{fig:luma-weekly}
+\end{figure} Beim Labeln zeigte sich das Schultermuster als bestes
 Merkmal: Sunny trägt mehr Orange und asymmetrische Flecken, Nui ist dunkler und gleichmässiger
 gezeichnet -- passend zu den 3D-Scans (\expref{c02}) und genau der Bereich, den die Kamera von oben
 sieht.

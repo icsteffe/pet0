@@ -29,6 +29,7 @@ GPU jobs go to the HSLU GPUhub: [scripts/README.md](scripts/README.md).
 ## Report and slides (German, HSLU look)
 
 ```bash
+uv run python -m sunnynui.figures    # rebuild all charts -> docs/report/img/fig_*.pdf (+ .png)
 latexmk -cd docs/report/report.tex   # -> docs/build/report.pdf
 latexmk -cd docs/slides/slides.tex   # -> docs/build/slides.pdf
 ```

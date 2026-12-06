@@ -53,3 +53,11 @@ def test_color_hist_ignores_the_grey_fill_with_mask_crop():
     half = ColorHist(crop="mask").feature(img)
     full = ColorHist(crop="mask").feature(np.full((5, 5, 3), (200, 50, 50), np.uint8))
     assert np.allclose(half, full)
+
+
+def test_background_mode_greys_out_the_cat_box_only():
+    img = np.full((10, 20, 3), 200, np.uint8)
+    det = {"found": 1, "x0": 0.25, "y0": 0.2, "x1": 0.5, "y1": 0.6}
+    out = apply_crop(img, det, "background")
+    assert out.shape == img.shape
+    assert (out[3, 7] == GREY).all() and (out[0, 0] == 200).all()

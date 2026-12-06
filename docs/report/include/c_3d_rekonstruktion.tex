@@ -24,19 +24,13 @@ werden deshalb im Lab-Raum über die Oberfläche geglättet (Voxel von \SI{5}{\m
 Nachbarn bis \SI{1}{\centi\metre}) und für beide Katzen gemeinsam mit k-Means in drei Klassen
 geteilt. Der Farbton (a, b) zählt dabei dreifach, damit sich Orange von Dunkelbraun trennt.
 
-\begin{table}[htbp]
+\begin{figure}[htbp]
 	\centering
-	\begin{tabular}{lccc}
-		\toprule
-		Katze & Dunkel & Orange & Weiss \\
-		\midrule
-		Nui   & \SI{83}{\percent} & \SI{12}{\percent} & \SI{5}{\percent} \\
-		Sunny & \SI{65}{\percent} & \SI{25}{\percent} & \SI{10}{\percent} \\
-		\bottomrule
-	\end{tabular}
-	\caption{Anteil der Fellklassen an der sichtbaren Oberfläche, je ein Scan pro Katze.}
-	\label{tab:c02}
-\end{table}
+	\includegraphics[width=0.85\linewidth]{fig_fur_shares.pdf}
+	\caption{Anteil der Fellklassen an der sichtbaren Oberfläche, je ein Scan pro Katze. Die
+		Farben sind die Klassenzentren aus dem Clustering.}
+	\label{fig:c02-shares}
+\end{figure}
 
 \privatefigure[0.8\linewidth]{c02_patches.png}{Scan von oben (links) und Fellklassen dunkel,
 	orange, weiss (rechts); oben Nui, unten Sunny.}{fig:c02}

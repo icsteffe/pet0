@@ -169,6 +169,7 @@ uv run python -m sunnynui.data.dataset build            # manifest + frozen spli
 uv run python -m sunnynui.experiments.run -c configs/a01_color_hist.yaml [--set C=10] [--final]
 uv run python -m scripts.compute -- uv run python -m sunnynui.experiments.run -c configs/b02_...yaml
 uv run python -m scripts.gpuhub status | sync --env | jobs | logs <job> -f | pull outputs/runs
+uv run python -m sunnynui.figures                       # charts from run outputs -> docs/report/img/
 latexmk -cd docs/report/report.tex && latexmk -cd docs/slides/slides.tex
 uv run python -m sunnynui.data.sync --since 7d          # pull visits + images (read-only)
 uv run python -m sunnynui.vision.train --config configs/baseline.yaml

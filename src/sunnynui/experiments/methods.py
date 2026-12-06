@@ -140,7 +140,7 @@ class ColorHist(FeatureMethod):
         else:
             raise ValueError(f"unknown colour space {space}")
         mask = None
-        if self.params.get("crop") == "mask":  # count cat pixels only, not the grey fill
+        if self.params.get("crop") in ("mask", "background"):  # skip the grey fill
             from sunnynui.vision.detect import GREY
 
             fg = ~(rgb == np.array(GREY, dtype=rgb.dtype)).all(axis=-1)

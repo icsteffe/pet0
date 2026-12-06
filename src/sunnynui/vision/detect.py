@@ -16,6 +16,7 @@ masks are resized to whatever size a method loads, see ``apply_crop``.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -63,7 +64,9 @@ def detect_all(paths: list[str], out: Path = OUT) -> pd.DataFrame:
                 k = hit[np.argmax(scores[hit])]
                 x0, y0, x1, y1 = pred["boxes"][k].cpu().numpy()
                 mask = (pred["masks"][k, 0].cpu().numpy() >= 0.5).astype(np.uint8) * 255
-                name = f"{sha.get(path) or Path(path).stem}.png"
+                # Luma frames are all called thumbnail.jpg: fall back to a hash of the path
+                key = sha.get(path) or hashlib.sha1(path.encode()).hexdigest()
+                name = f"{key}.png"
                 Image.fromarray(mask).save(out / "masks" / name)
                 w, h = img.size
                 row.update(
@@ -81,7 +84,12 @@ def detect_all(paths: list[str], out: Path = OUT) -> pd.DataFrame:
         if i % 25 == 0 or i == len(paths):
             print(f"{i}/{len(paths)} detected", flush=True)
     df = pd.DataFrame(rows)
-    df.to_csv(out / "detections.csv", index=False)
+    # Merge with earlier runs (other splits files), so detecting Luma frames keeps the photo rows.
+    file = out / "detections.csv"
+    if file.exists():
+        old = pd.read_csv(file)
+        df = pd.concat([old[~old["path"].isin(df["path"])], df], ignore_index=True)
+    df.to_csv(file, index=False)
     return df
 
 
@@ -97,7 +105,8 @@ def load_detections(path: Path = DETECTIONS) -> dict[str, dict]:
 def apply_crop(
     rgb: np.ndarray, det: dict | None, mode: str, margin: float = 0.1, masks: Path = OUT / "masks"
 ) -> np.ndarray:
-    """``box``: cut to the cat's box (+margin); ``mask``: also grey out non-cat pixels.
+    """``box``: cut to the cat's box (+margin); ``mask``: also grey out non-cat pixels;
+    ``background``: control experiment, the full frame with the cat's box greyed out.
 
     Without a detection the image comes back unchanged.
     """
@@ -107,6 +116,11 @@ def apply_crop(
 
     h, w = rgb.shape[:2]
     out = rgb
+    if mode == "background":  # control: everything *except* the cat (its whole box greyed out)
+        out = rgb.copy()
+        bx0, by0 = int(det["x0"] * w), int(det["y0"] * h)
+        out[by0 : int(det["y1"] * h) + 1, bx0 : int(det["x1"] * w) + 1] = GREY
+        return out
     if mode == "mask":
         m = Image.open(masks / det["mask"]).resize((w, h), Image.NEAREST)
         keep = np.asarray(m) >= 128

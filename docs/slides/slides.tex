@@ -78,8 +78,30 @@
 \end{frame}
 
 \topic{}{}
-\begin{frame}{Vergleich}
-	\pending{A gegen B gegen Luma auf denselben Daten.}
+\begin{frame}{Messlatte: die Petlibro Luma erkennt nur 62\,\%}
+	\begin{columns}[T]
+		\begin{column}{0.42\textwidth}
+			\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{fig_luma_confusion.pdf}
+		\end{column}
+		\begin{column}{0.56\textwidth}
+			\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{fig_luma_recall.pdf}
+		\end{column}
+	\end{columns}
+	\vspace{0.3em}
+	\small 171 selbst gelabelte Besuche: Die Hälfte von Sunnys Besuchen bucht die Luma auf Nui.
+\end{frame}
+
+\begin{frame}{Vergleich auf den Entwicklungsdaten}
+	\begin{center}
+		\includegraphics[height=0.7\textheight]{fig_dev_methods.pdf}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Auf echten Luma-Bildern: 96\,\% statt 65\,\%}
+	\begin{center}
+		\includegraphics[height=0.6\textheight]{fig_luma_methods.pdf}
+	\end{center}
+	\small Dieselben Besuche, 5 Folds. Handyfotos allein übertragen sich nicht. \pending{Testset (34 Besuche).}
 \end{frame}
 
 \begin{frame}{Produkt: Korrekturdienst im Docker-Container}

@@ -19,7 +19,9 @@
 - [x] `sunnynui.data.sync`: backfill visits + thumbnails to data/raw/luma/ (read-only); 393 visits, 174 pictures
 - [x] sync command documented in README (run at least every ~4 weeks: pictures vanish after ~30 days)
 - [x] label the Luma visits: 174 (Luma itself 62 % correct, e04)
-- [ ] Luma manifest + frozen test split (most recent ~20 %), DINOv2 + mask on Luma frames vs. Luma's 0.62
+- [x] Luma frozen splits (e05) + DINOv2 + mask on Luma frames (b06): 0.956 vs. Luma 0.648 on the same dev visits
+- [ ] `--final` once on the Luma test set (34 visits): DINOv2 (Luma) and a02, Luma on the same visits
+- [ ] day vs. night check (context confound: 27/33 night visits are Sunny)
 - [ ] video per visit (`videoId`): find the endpoint (more frames per visit)
 - [ ] capture the reassign request with mitmproxy (iPhone first), replay once on a verified visit
 - [ ] token lifetime, rate limits, subscription dependence

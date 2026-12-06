@@ -1,4 +1,89 @@
 \chapter{Vergleich}
 \label{ch:vergleich}
-\pending{Klassische \gls{cv} gegen Deep Learning auf denselben Folds und gegen die Luma-Erkennung
-auf denselben Besuchen: Genauigkeit, Abdeckung, Rechenaufwand, Erklärbarkeit.}
+
+\section{Entwicklungsdaten: klassische CV gegen Deep Learning}
+Alle Verfahren laufen auf denselben fünf Folds der persönlichen Fotos (\texttt{personal\_v2}) und
+werden mit derselben Auswertung gemessen (Abbildung~\ref{fig:dev-methods}). Helle Balken zeigen
+das ganze Foto, kräftige die freigestellte Katze (Maske, \expref{b03}).
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{fig_dev_methods.pdf}
+	\caption{Balancierte Genauigkeit aller Verfahren auf den Entwicklungsdaten, Mittel und
+		Standardabweichung über fünf Folds.}
+	\label{fig:dev-methods}
+\end{figure}
+
+Der Abstand ist gross: DINOv2 erreicht mit Maske 0.97, das beste klassische Verfahren auf der
+Katze allein (\gls{sift}) 0.64. Das Farbhistogramm wirkt auf ganzen Fotos brauchbar (0.72), fällt
+ohne Hintergrund aber auf Zufallsniveau -- es hatte die Umgebung gelernt
+(Abbildung~\ref{fig:background}).
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.8\linewidth]{fig_background.pdf}
+	\caption{Dieselben Verfahren auf ganzem Foto, Ausschnitt (Box) und freigestellter Katze (Maske).}
+	\label{fig:background}
+\end{figure}
+
+Für den Korrekturdienst zählt nicht nur die Genauigkeit, sondern auch, wie sicher sich ein
+Verfahren ist: Unsichere Besuche gehen in die Prüf-Warteschlange statt an den Schreiber.
+Abbildung~\ref{fig:coverage} zeigt die Genauigkeit der übrigen Vorhersagen, wenn die
+unsichersten zurückgehalten werden. DINOv2 mit Maske liegt bereits ohne Enthaltung über
+\SI{95}{\percent} und erreicht ab etwa \SI{7}{\percent} Enthaltung \SI{100}{\percent}; die
+klassischen Verfahren gewinnen durch Enthaltung kaum.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.85\linewidth]{fig_coverage.pdf}
+	\caption{Genauigkeit gegen Anteil der Prüf-Warteschlange (Out-of-Fold-Vorhersagen der
+		Entwicklungsdaten). Grau: Zielbereich aus der Aufgabenstellung.}
+	\label{fig:coverage}
+\end{figure}
+
+\section{Luma-Besuche: eigene Verfahren gegen die Petlibro-Erkennung}
+Die Messlatte ist die Erkennung der Luma selbst: \SI{62}{\percent} auf 171 gelabelten Besuchen
+(Kapitel~\ref{ch:daten}, Abbildung~\ref{fig:luma-confusion}). Für den Vergleich werden die Besuche
+zeitlich geteilt (\expref{e05}): Die jüngsten \SI{20}{\percent} (34 Besuche, eine Woche) bilden das
+eingefrorene Testset, die übrigen 137 Besuche fünf Folds. Besuche, die weniger als 15 Minuten
+auseinanderliegen, bleiben zusammen. In jedem Fold wird die Luma auf \emph{denselben} Besuchen
+mitgemessen.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{fig_luma_methods.pdf}
+	\caption{Eigene Verfahren gegen die Luma auf denselben Luma-Besuchen (\expref{b06}). Schraffiert:
+		Kontrolle, bei der die Katze ausgegraut ist und nur die Umgebung bleibt.}
+	\label{fig:luma-methods}
+\end{figure}
+
+DINOv2 mit Maske, trainiert auf Luma-Bildern, erkennt \SI{95.6}{\percent} der Besuche richtig
+(balanciert 0.958) -- die Luma auf denselben Besuchen \SI{64.8}{\percent}. Das gilt in jedem
+einzelnen Fold. Zwei Befunde schränken ein oder erklären:
+
+\begin{itemize}
+	\item \textbf{Handyfotos übertragen sich nicht.} Nur mit den persönlichen Fotos trainiert liegt
+	DINOv2 auf dem Niveau der Luma (0.69). Die Fotos zusätzlich zu den Luma-Bildern ändern nichts.
+	Entscheidend sind Bilder aus der Kamera, die später auch entscheidet.
+	\item \textbf{Die Umgebung verrät einen Teil.} Wird die Katze ausgegraut, erreichen die Verfahren
+	allein aus der Szene 0.72--0.77, vermutlich über Licht und Tageszeit (27 von 33 Nachtbesuchen
+	stammen von Sunny). Die klassischen Verfahren profitieren auf der festen Luma-Kamera deutlich
+	(Farbhistogramm 0.86, \gls{sift} 0.89), ein Teil davon dürfte dieser Kontext sein. DINOv2 liegt
+	24 Prozentpunkte über seiner eigenen Kontroll-Variante.
+\end{itemize}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.85\linewidth]{fig_luma_coverage.pdf}
+	\caption{Genauigkeit gegen Anteil der Prüf-Warteschlange auf den Luma-Besuchen (Out-of-Fold).
+		Grau: Zielbereich (mindestens \SI{95}{\percent} bei höchstens \SI{10}{\percent} Enthaltung).
+		Die Luma kann sich nicht enthalten und erscheint als einzelner Punkt.}
+	\label{fig:luma-coverage}
+\end{figure}
+
+Für den Korrekturdienst zählt die Kombination aus Genauigkeit und Enthaltung
+(Abbildung~\ref{fig:luma-coverage}): Gehen die unsichersten \SI{10}{\percent} der Besuche in die
+Prüf-Warteschlange, ist DINOv2 bei \SI{97.5}{\percent} -- im Zielbereich, vorerst auf den
+Entwicklungsdaten.
+\pending{Einmalige Auswertung auf dem eingefrorenen Luma-Testset (34 Besuche) für DINOv2 und
+\gls{sift}, mit der Luma auf denselben Besuchen; Tag/Nacht getrennt.}
