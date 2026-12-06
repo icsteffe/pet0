@@ -45,3 +45,13 @@ def test_embedding_method_runs_offline(photo_root, tmp_path, monkeypatch):
     conf = {"id": "b01", "method": "embedding", "params": params}
     per_fold, oof = run.cross_validate(conf, splits, log=lambda *a: None)
     assert len(per_fold) == dataset.N_FOLDS and oof["p_sunny"].between(0, 1).all()
+
+
+def test_sift_bovw_learns_vocabulary_per_fold(photo_root, tmp_path, monkeypatch):
+    monkeypatch.setattr(methods, "CACHE", tmp_path / "cache")
+    splits = dataset.make_splits(dataset.scan(photo_root))
+    params = {"detector": "dense", "step": 8, "k": 8, "max_side": 64}
+    conf = {"id": "a02", "method": "sift_bovw", "params": params}
+    per_fold, oof = run.cross_validate(conf, splits, log=lambda *a: None)
+    assert len(per_fold) == dataset.N_FOLDS and oof["p_sunny"].between(0, 1).all()
+    assert list((tmp_path / "cache").glob("sift-*.pkl"))

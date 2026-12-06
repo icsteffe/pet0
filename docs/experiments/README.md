@@ -23,13 +23,13 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | [e01](e01_labelling.md) | Labelling personal photos | done | 134 Sunny / 93 Nui / 50 together |
 | [e02](e02_splits_tracking.md) | Manifest, leak-free splits, W&B tracking, majority baseline | done | floor: acc 0.591, bal. acc 0.500 |
 | [e03](e03_session_leak.md) | Same-session leak → splits personal_v2; first GPUhub job | done | leak inflated deep features ~10 pp |
-| [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.720 ± 0.146, AUC 0.846 |
-| a02 | SIFT + Bag of Visual Words + SVM | planned | |
+| [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.720 ± 0.146 full image, **0.501 on cat pixels only** (b03): it learned the background |
+| [a02](a02_sift_bovw.md) | SIFT + Bag of Visual Words + χ² classifier | done | dense k=1024: bal. acc 0.667 full, 0.642 / AUC 0.770 with mask |
 | a03 | HOG + LBP texture + SVM | planned | |
 | a04 | Haar-cascade cat-face crop vs full image | planned | |
 | [b01](b01_embeddings.md) | Frozen embeddings (ResNet-50, DINOv2, CLIP) + linear probe / kNN | done | DINOv2: bal. acc 0.953 ± 0.084, AUC 0.987 |
 | b02 | Fine-tuning with augmentation | planned | |
-| b03 | Detector crop (COCO "cat") as preprocessing | planned | |
+| [b03](b03_detector_crop.md) | Mask R-CNN cat crop / mask as preprocessing for all methods | done | DINOv2 + mask: bal. acc **0.971 ± 0.035**, AUC 1.00; a01 falls to chance |
 | b04 | Grad-CAM explanations | planned | |
 | c01 | iPhone LiDAR / photogrammetry body scan of a resting cat (findings so far) | in progress | face scans failed: movement, sleeping cats hide faces |
 | c02 | Fur-patch segmentation on the textured 3D body | planned | |
@@ -57,7 +57,7 @@ Suggested order: e02 → a01 → b01 → a02 sweep → b02 (GPUhub) → b04 → 
   counterpart to a02.
 - **b02, fine-tuning ResNet-50 / EfficientNet-B0 / ConvNeXt-T.** RandomResizedCrop, flip,
   ColorJitter, and RandomGrayscale as an IR proxy. Head first, then gradual unfreeze. Sweep lr/aug.
-- **b03, detector crop (torchvision Faster R-CNN, COCO "cat").** Shared preprocessing ablation for A and B.
+- **b03, detector crop (torchvision Mask R-CNN, COCO "cat").** Shared preprocessing ablation for A and B.
 - **b04, Grad-CAM** on b02. Shows what separates the cats and feeds `labelling_guide.md`.
 - b05 (optional): prototype / metric learning. Natural abstain score, handles "together".
 

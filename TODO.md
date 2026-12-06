@@ -16,8 +16,9 @@
 ## Next experiments (see docs/experiments/README.md)
 - [x] a01 colour histogram
 - [x] b01 frozen embeddings: DINOv2 0.953 bal. acc on v2
-- [ ] b03 cat crop: does DINOv2 rely on background?
-- [ ] a02 SIFT + BoVW sweep
+- [x] b03 cat crop: DINOv2 does not rely on background (0.971 with mask); a01 colour histogram did (falls to chance)
+- [x] a02 SIFT + BoVW sweep (best: dense k=1024, 0.642 on masked cats)
+- [ ] b04 Grad-CAM / attention maps: which fur patches does DINOv2 use?
 - [ ] b02 fine-tuning on GPUhub
 - [ ] c01 body scan: export the iPhone LiDAR scan (.obj/.ply with texture) into data/raw/3d/
 

@@ -1,0 +1,12 @@
+id: a02
+method: sift_bovw
+params:
+  detector: dense     # sift (keypoints) | dense (grid every `step` px)
+  step: 12            # dense only
+  rootsift: true
+  k: 1024             # vocabulary size, learned per fold on training images only
+  tfidf: true
+  C: 1.0
+  max_side: 512
+  crop: mask          # none | box | mask (b03 detections; mask is the default since b03)
+notes: SIFT + Bag of Visual Words + chi2 (approx.) logistic regression; the classic counterpart to b01.

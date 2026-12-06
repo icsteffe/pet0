@@ -22,13 +22,47 @@ umgerechnet und als gemeinsames 3D-Histogramm mit $8 \times 4 \times 4$ Klassen 
 	\label{tab:a01}
 \end{table}
 
-Farbe trägt ein klares Signal, reicht aber bei Weitem nicht für \SI{95}{\percent}. Die
-Streuung zwischen den Folds ist gross. Auf den Infrarot-Nachtbildern der Luma fehlt Farbe ganz --
-Textur und Form (\gls{sift}, \gls{hog}, \gls{lbp}) müssen den Rest leisten.
+Auf den ganzen Fotos scheint Farbe ein klares Signal zu tragen, die Streuung zwischen den Folds
+ist aber gross. Der Ausschnitt-Versuch (\expref{b03}, Tabelle~\ref{tab:b03}) zeigt, woher es
+kommt: Wird das Histogramm nur aus den Pixeln der Katze gebildet, fällt die balancierte
+Genauigkeit auf $0.501 \pm 0.119$, also auf Zufallsniveau. Das Histogramm hat den
+\emph{Hintergrund} gelernt -- die Lieblingsplätze der beiden Katzen --, nicht das Fell. Beide
+Katzen sind dreifarbig mit ähnlichen Farbanteilen; sie unterscheiden sich darin, \emph{wo} die
+Flecken liegen, und das kann ein globales Histogramm nicht abbilden. Auf den
+Infrarot-Nachtbildern der Luma fehlt Farbe ohnehin ganz.
 
 \section{SIFT und Bag of Visual Words (\expref{a02})}
-Nach \textcite{csurka2004bovw} mit Deskriptoren von \textcite{lowe2004sift}.
-\pending{\gls{sift}-Deskriptoren, Vokabular mit k-Means, Histogramm + $\chi^2$-\gls{svm}; Sweep über $k$.}
+Der klassische Ansatz nach \textcite{csurka2004bovw} mit Deskriptoren von \textcite{lowe2004sift}:
+\gls{sift}-Deskriptoren auf dem Graustufenbild (\SI{512}{\px}), entweder an detektierten
+Schlüsselpunkten oder dicht auf einem Gitter alle \SI{12}{\px}, mit RootSIFT-Normierung. Das
+Vokabular aus $k$ visuellen Wörtern wird mit k-Means \emph{innerhalb jedes Folds nur auf den
+Trainingsbildern} gelernt. Jedes Bild wird zum tf-idf-gewichteten Worthistogramm. Klassifiziert
+wird mit einer $\chi^2$-Kernel-Approximation und logistischer Regression.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lccc}
+		\toprule
+		Variante & Genauigkeit & Bal. Genauigkeit & AUC \\
+		\midrule
+		Schlüsselpunkte, $k=256$         & $0.514 \pm 0.134$ & $0.492 \pm 0.126$ & 0.483 \\
+		Gitter, $k=64$                   & $0.545 \pm 0.161$ & $0.544 \pm 0.174$ & 0.579 \\
+		Gitter, $k=256$                  & $0.618 \pm 0.130$ & $0.599 \pm 0.144$ & 0.664 \\
+		Gitter, $k=1024$                 & $0.701 \pm 0.105$ & $0.667 \pm 0.132$ & 0.664 \\
+		Gitter, $k=1024$, nur Katze (\expref{b03}) & $0.696 \pm 0.072$ & $0.642 \pm 0.108$ & \textbf{0.770} \\
+		\bottomrule
+	\end{tabular}
+	\caption{\gls{sift} + Bag of Visual Words, 5-fache Kreuzvalidierung (\texttt{personal\_v2}).}
+	\label{tab:a02}
+\end{table}
+
+Detektierte Schlüsselpunkte liegen meist auf Möbeln und Pflanzen; das Ergebnis liegt auf
+Zufallsniveau. Ein dichtes Gitter und ein grösseres Vokabular helfen. Anders als beim
+Farbhistogramm bleibt das Signal erhalten, wenn nur die Katze sichtbar ist: Die balancierte
+Genauigkeit sinkt leicht, die AUC steigt aber von 0.664 auf 0.770. Textur ist damit das einzige
+klassische Merkmal, das tatsächlich die Katze beschreibt -- mit $0.64$ aber weit unter DINOv2
+($0.97$). Globale Merkmale ohne Ortsinformation reichen nicht; ein Weiterführen von Track~A braucht
+die \emph{Lage} der Flecken (\expref{a03}, \expref{c04}).
 
 \section{Textur: HOG und LBP (\expref{a03})}
 \pending{Fellmuster als Textur.}

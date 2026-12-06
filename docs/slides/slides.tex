@@ -45,6 +45,27 @@
 \end{frame}
 
 \topic{C: 3D}{hslupink}
+\begin{frame}{Katze oder Sofa? Hintergrund entfernen (b03)}
+	Mask R-CNN schneidet die Katze aus (276/277 Fotos). Balancierte Genauigkeit, 5 Folds:
+	\vspace{0.5em}
+	\begin{center}
+		\begin{tabular}{lccc}
+			\toprule
+			Verfahren & Ganzes Foto & Box & Maske \\
+			\midrule
+			Farbhistogramm (a01) & 0.72 & 0.68 & \textbf{0.50} \\
+			SIFT-BoVW (a02)      & 0.67 & 0.59 & 0.64 \\
+			DINOv2 (b01)         & 0.95 & 0.95 & \textbf{0.97} \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	\begin{itemize}
+		\item Das Farbhistogramm hatte die Lieblingsplätze gelernt, nicht das Fell.
+		\item DINOv2 erkennt die Katze selbst -- ohne Hintergrund sogar stabiler (AUC 1.00).
+		\item Maske ist ab jetzt Standard: Die Luma hat immer denselben Hintergrund.
+	\end{itemize}
+\end{frame}
+
 \begin{frame}{3D-Körperscan und Fellflecken-Karte}
 	\begin{itemize}
 		\item Gesichtsscan scheitert: Katzen bewegen sich, schlafend verdecken sie das Gesicht

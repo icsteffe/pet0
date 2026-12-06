@@ -4,5 +4,6 @@ params:
   space: hsv        # hsv | lab
   bins: [8, 4, 4]   # per channel
   max_side: 512
+  crop: mask          # none | box | mask (b03 detections; mask is the default since b03)
   C: 1.0
 notes: Can fur colour alone separate Sunny and Nui? Joint colour histogram + RBF-SVM.

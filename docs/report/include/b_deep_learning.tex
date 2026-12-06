@@ -28,14 +28,41 @@ oder einen kNN-Klassifikator. DINOv2 lief auf dem GPUhub (A16), die anderen loka
 DINOv2 trennt die Katzen ohne jedes Nachtrainieren zu \SI{95}{\percent}, während CLIP und
 ResNet-50 kaum über dem Farbhistogramm liegen. Eine plausible Erklärung: CLIP und ImageNet-Netze
 sind auf die \emph{Kategorie} »Katze« ausgerichtet, die bei beiden gleich ist; DINOv2 behält
-feine Details einzelner Objekte wie das Fellmuster.
-\pending{Prüfen, ob DINOv2 den Hintergrund mitnutzt (Ausschnitt \expref{b03}, Grad-CAM \expref{b04}).}
+feine Details einzelner Objekte wie das Fellmuster. Dass DINOv2 dabei nicht den Hintergrund
+nutzt, zeigt der Ausschnitt-Versuch in Abschnitt~\ref{sec:b03}.
 
 \section{Fine-Tuning mit Augmentierung (\expref{b02})}
 \pending{Transfer Learning, schrittweises Auftauen, Graustufen als IR-Ersatz.}
 
 \section{Katzen-Ausschnitt mit Detektor (\expref{b03})}
-\pending{Hintergrund entfernen, Ablation für A und B.}
+\label{sec:b03}
+Jede Katze hat Lieblingsplätze. Ein Verfahren kann deshalb lernen, \emph{wo} ein Foto entstand,
+statt \emph{welche} Katze darauf ist. Auf den Luma-Bildern ist der Hintergrund immer dieselbe
+Toilette -- eine solche Abkürzung wäre dort wertlos. Ein vortrainiertes Mask R-CNN (COCO,
+torchvision) findet deshalb einmalig die Katze in jedem Foto (276 von 277, mittlere Konfidenz
+0.996). Danach sieht jedes Verfahren wahlweise das ganze Foto, nur den Rahmen um die Katze
+(\emph{Box}) oder nur die Katzenpixel vor grauem Hintergrund (\emph{Maske}).
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lccc}
+		\toprule
+		Verfahren (bal. Genauigkeit) & Ganzes Foto & Box & Maske \\
+		\midrule
+		Farbhistogramm HSV (\expref{a01})       & $0.720 \pm 0.146$ & $0.675 \pm 0.119$ & $0.501 \pm 0.119$ \\
+		\gls{sift}-BoVW, $k=1024$ (\expref{a02}) & $0.667 \pm 0.132$ & $0.594 \pm 0.114$ & $0.642 \pm 0.108$ \\
+		DINOv2 + log. Regression (\expref{b01}) & $0.953 \pm 0.084$ & $0.951 \pm 0.028$ & $\mathbf{0.971 \pm 0.035}$ \\
+		\bottomrule
+	\end{tabular}
+	\caption{Wirkung des Hintergrunds: dieselben Verfahren auf ganzem Foto, Box und Maske
+		(5-fache Kreuzvalidierung, \texttt{personal\_v2}).}
+	\label{tab:b03}
+\end{table}
+
+Das Farbhistogramm fällt ohne Hintergrund auf Zufallsniveau: Es hatte die Umgebung gelernt.
+DINOv2 wird ohne Hintergrund sogar etwas besser und deutlich stabiler (AUC 1.00); bei
+\SI{90}{\percent} Abdeckung erreicht es eine Genauigkeit von 0.994. Die Maske ist deshalb ab jetzt
+die Standard-Vorverarbeitung für alle Vergleiche, weil sie der Situation in der Luma entspricht.
 
 \section{Erklärbarkeit mit Grad-CAM (\expref{b04})}
 \pending{Worauf schaut das Modell?}

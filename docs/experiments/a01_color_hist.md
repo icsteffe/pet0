@@ -35,6 +35,9 @@ scikit-learn 1.9, and the non-ensemble calibration collapsed one fold to "always
 AUC of 0.91. Only the ensemble version is kept.
 
 ## Conclusion
+- **Update after b03:** with the histogram built from cat pixels only (`--set crop=mask`), a01 falls to
+  chance (bal. acc 0.501 ± 0.119, AUC 0.450; with `box` 0.675). The signal below came from the
+  background, not the fur. See [b03](b03_detector_crop.md).
 - Colour carries real signal: AUC 0.81 and +14 pp balanced accuracy over the floor. HSV is clearly
   better than Lab with these bins, probably because of the finer hue resolution.
 - The variance across folds is large (fold 0 sits at chance in every variant). With ~36 photos per

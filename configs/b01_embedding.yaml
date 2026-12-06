@@ -5,4 +5,5 @@ params:
   head: logreg                 # logreg | knn
   C: 1.0                       # logreg
   max_side: 512
+  crop: mask          # none | box | mask (b03 detections; mask is the default since b03)
 notes: Frozen pretrained embeddings + linear probe. Direct counterpart to a01/a02 and the first GPUhub job.
