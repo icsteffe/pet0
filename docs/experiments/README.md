@@ -23,6 +23,7 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | [e01](e01_labelling.md) | Labelling personal photos | done | 134 Sunny / 93 Nui / 50 together |
 | [e02](e02_splits_tracking.md) | Manifest, leak-free splits, W&B tracking, majority baseline | done | floor: acc 0.591, bal. acc 0.500 |
 | [e03](e03_session_leak.md) | Same-session leak → splits personal_v2; first GPUhub job | done | leak inflated deep features ~10 pp |
+| [e04](e04_luma_visits.md) | Luma visits: read-only sync from the Petlibro cloud + per-visit labelling | done | 174 labelled (103 Sunny / 68 Nui / 3 unknown); **Luma itself: acc 0.620**, Sunny recall 0.50 |
 | [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.720 ± 0.146 full image, **0.501 on cat pixels only** (b03): it learned the background |
 | [a02](a02_sift_bovw.md) | SIFT + Bag of Visual Words + χ² classifier | done | dense k=1024: bal. acc 0.667 full, 0.642 / AUC 0.770 with mask |
 | a03 | HOG + LBP texture + SVM | planned | |

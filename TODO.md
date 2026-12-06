@@ -13,6 +13,17 @@
 - [x] GPUhub verified: setup, push, first A16 job (e03)
 - [x] same-session leak found and fixed -> splits personal_v2 (e03)
 
+## Phase 0 - Petlibro API (see docs/api_findings.md)
+- [x] login (main account, EU via US host), Luma PLLB001 listed
+- [x] visits endpoint `/device/workRecord/list`: Luma label + 1920x1080 thumbnail per visit
+- [x] `sunnynui.data.sync`: backfill visits + thumbnails to data/raw/luma/ (read-only); 393 visits, 174 pictures
+- [x] sync command documented in README (run at least every ~4 weeks: pictures vanish after ~30 days)
+- [x] label the Luma visits: 174 (Luma itself 62 % correct, e04)
+- [ ] Luma manifest + frozen test split (most recent ~20 %), DINOv2 + mask on Luma frames vs. Luma's 0.62
+- [ ] video per visit (`videoId`): find the endpoint (more frames per visit)
+- [ ] capture the reassign request with mitmproxy (iPhone first), replay once on a verified visit
+- [ ] token lifetime, rate limits, subscription dependence
+
 ## Next experiments (see docs/experiments/README.md)
 - [x] a01 colour histogram
 - [x] b01 frozen embeddings: DINOv2 0.953 bal. acc on v2

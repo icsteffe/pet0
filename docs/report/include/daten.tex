@@ -10,7 +10,34 @@ Auflösung reicht von $768 \times 783$ bis $3840 \times 2160$ Pixel. Die Klassen
 unausgeglichen (\SI{59}{\percent} Sunny); berichtet wird deshalb zuerst die balancierte Genauigkeit.
 
 \section{Luma-Bilder}
-\pending{Besuche und Schnappschüsse aus der Petlibro-Cloud, sobald Phase~0 (API) abgeschlossen ist.}
+Die Petlibro-Cloud führt jeden Besuch als Eintrag mit der Katze, die die Luma erkannt hat, und
+einem Vorschaubild in $1920 \times 1080$ Pixeln, aufgenommen von oben beim Betreten der Toilette
+(\expref{e04}). Ein eigenes Skript holt diese Daten ausschliesslich lesend ab. Die Einträge
+reichen rund 100 Tage zurück, die Bilder löscht die Cloud aber nach etwa 30 Tagen: Von 393
+Besuchen seit Ende August hatten nur noch 174 ein Bild. Alle 174 wurden von Hand gelabelt --
+103 Sunny, 68 Nui und 3 unbrauchbar. Infrarot-Graubilder kamen nicht vor; die Toilette beleuchtet
+die Katze auch nachts, die Fellfarben bleiben sichtbar.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lcc}
+		\toprule
+		Gelabelt $\backslash$ Luma sagt & Nui & Sunny \\
+		\midrule
+		Nui (68)    & 54 & 14 \\
+		Sunny (103) & 51 & 52 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Eigene Erkennung der Luma gegen die manuellen Labels (171 eindeutige Besuche).}
+	\label{tab:luma}
+\end{table}
+
+Die Luma liegt bei \SI{62}{\percent} Genauigkeit (balanciert \SI{65}{\percent}) und bevorzugt
+deutlich Nui: Die Hälfte von Sunnys Besuchen wird Nui zugeordnet. Das ist die Messlatte für die
+eigenen Verfahren auf denselben Besuchen. Beim Labeln zeigte sich das Schultermuster als bestes
+Merkmal: Sunny trägt mehr Orange und asymmetrische Flecken, Nui ist dunkler und gleichmässiger
+gezeichnet -- passend zu den 3D-Scans (\expref{c02}) und genau der Bereich, den die Kamera von oben
+sieht.
 
 \section{Aufteilung und Datenlecks}
 Fotos, die kurz nacheinander entstanden sind, sehen fast gleich aus. Liegen sie in Training

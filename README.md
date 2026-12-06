@@ -50,3 +50,26 @@ latexmk -cd docs/slides/slides.tex   # -> docs/build/slides.pdf
 Labelled photos are *copied* to `data/raw/personal/cat_sunny/`, `cat_nui/` and `cat_together/`;
 originals stay untouched. Restarting resumes at the first unlabelled photo.
 Use `--src` / `--out` to point at other folders.
+
+## Fetch and label Luma visits (e04)
+
+Needs `PETLIBRO_EMAIL`, `PETLIBRO_PASSWORD` and `PETLIBRO_REGION` in `.env`. The sync only *reads*
+from the Petlibro cloud; it never sends commands to the litter box.
+
+1. Fetch new visits (thumbnail + the Luma's own guess) into `data/raw/luma/`:
+   ```bash
+   uv run python -m sunnynui.data.sync
+   ```
+   Without arguments it continues from the newest visit it already has; `--since 7d` sets a fixed
+   window. **Run it at least every ~4 weeks**: the cloud deletes visit pictures about 30 days after
+   the visit, and visits whose picture is gone are marked `expired` and skipped.
+2. Label them:
+   ```bash
+   uv run python -m sunnynui.data.label_visits
+   ```
+   In the browser: **S** = Sunny, **N** = Nui, **X** = unknown (both cats, no cat, cat not
+   recognisable), **U** = clear, **L** = show/hide the Luma's guess (hidden by default so it
+   doesn't bias you), **←/→** navigate, **Space** = next unlabelled.
+
+Labels are saved immediately to `data/labels/visits.csv` (`visit_id, cat, labelled_by, date`).
+Restarting resumes at the first unlabelled visit; newly synced visits simply show up as unlabelled.
