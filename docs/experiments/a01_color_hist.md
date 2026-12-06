@@ -5,8 +5,8 @@
 | Track | a (classic CV) |
 | Status | done (2026-12-03) |
 | Config | `configs/a01_color_hist.yaml` (`--set space=lab` for the Lab variant) |
-| Data | splits `personal_v1`, 5-fold CV on dev; test untouched |
-| W&B | group `a01` → [HSV](https://forge.coreweave.com/wandb/janick-steffen-hslu/pet0/runs/44e8ibib), [Lab](https://forge.coreweave.com/wandb/janick-steffen-hslu/pet0/runs/e0a5vkuo) |
+| Data | splits `personal_v2` (v1 numbers in e03), 5-fold CV on dev; test untouched |
+| W&B | group `a01` → v2: [HSV](https://forge.coreweave.com/wandb/janick-steffen-hslu/pet0/runs/jgf1x4ex); v1: [HSV](https://forge.coreweave.com/wandb/janick-steffen-hslu/pet0/runs/44e8ibib), [Lab](https://forge.coreweave.com/wandb/janick-steffen-hslu/pet0/runs/e0a5vkuo) |
 | Report | `a_klassische_cv.tex`, "Farbhistogramme" |
 
 ## Goal
@@ -25,8 +25,9 @@ Can fur colour alone tell Sunny and Nui apart? This sets the bar that the textur
 | Run | Acc | Bal. acc | AUC | Acc @ 90 % coverage |
 |---|---|---|---|---|
 | e02 majority (floor) | 0.591 ± 0.011 | 0.500 | 0.500 | 0.591 |
-| **a01 HSV 8×4×4** | **0.724 ± 0.093** | **0.686 ± 0.105** | **0.805** | 0.726 |
-| a01 Lab 8×4×4 | 0.624 ± 0.062 | 0.566 ± 0.085 | 0.666 | 0.646 |
+| **a01 HSV 8×4×4 (v2)** | **0.736 ± 0.129** | **0.720 ± 0.146** | **0.846** | 0.765 |
+| a01 HSV 8×4×4 (v1) | 0.724 ± 0.093 | 0.686 ± 0.105 | 0.805 | 0.726 |
+| a01 Lab 8×4×4 (v1) | 0.624 ± 0.062 | 0.566 ± 0.085 | 0.666 | 0.646 |
 
 Earlier runs in the W&B group used other classifier settings: `SVC(probability=True)` gave 0.756 / 0.701,
 and calibration without the ensemble gave 0.701 / 0.657. `probability=True` is deprecated in

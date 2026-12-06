@@ -42,6 +42,8 @@ metrics and is directly comparable, plus a floor that every method must beat.
 | majority | 0.591 ± 0.011 | 0.500 | 0.500 |
 
 ## Conclusion
+**Superseded by e03:** the dHash/time groups miss same-session photos. Use `personal_v2`.
+
 The floor is **59 % accuracy / 50 % balanced accuracy**, roughly the 60 % Luma figure, so the Luma's
 own recognition is barely better than always guessing Sunny. Report **balanced accuracy** first,
 because of the 59/41 class balance.

@@ -8,12 +8,15 @@
 - [x] manifest + leak-free frozen splits (near-duplicate groups)
 - [x] W&B tracking, shared metrics, runner with 5-fold CV; majority baseline
 - [x] GPUhub runner ported from SAC0
-- [ ] fix `WANDB_TEAM` in `.env` to the team entity `janick-steffen-hslu` (not `-org`)
-- [ ] add `gpuhub_token` to `.env`, then run the GPUhub setup in scripts/README.md
+- [x] fix `WANDB_TEAM` in `.env` to the team entity `janick-steffen-hslu` (not `-org`)
+- [x] add `gpuhub_token` to `.env` (token verified)
+- [x] GPUhub verified: setup, push, first A16 job (e03)
+- [x] same-session leak found and fixed -> splits personal_v2 (e03)
 
 ## Next experiments (see docs/experiments/README.md)
 - [x] a01 colour histogram
-- [ ] b01 frozen embeddings (ResNet-50, DINOv2, CLIP) + linear probe
+- [x] b01 frozen embeddings: DINOv2 0.953 bal. acc on v2
+- [ ] b03 cat crop: does DINOv2 rely on background?
 - [ ] a02 SIFT + BoVW sweep
 - [ ] b02 fine-tuning on GPUhub
 - [ ] c01 body scan: export the iPhone LiDAR scan (.obj/.ply with texture) into data/raw/3d/

@@ -2,8 +2,34 @@
 \label{ch:deep}
 
 \section{Eingefrorene Embeddings (\expref{b01})}
-Backbones: ResNet-50 \parencite{he2016resnet} und DINOv2 \parencite{oquab2023dinov2}.
-\pending{ResNet-50, DINOv2, CLIP + logistische Regression / kNN.}
+Drei vortrainierte Netze werden unverändert als Merkmalsextraktoren genutzt: ResNet-50 auf
+ImageNet \parencite{he2016resnet}, CLIP ViT-B/32 und das selbstüberwacht trainierte DINOv2
+ViT-S/14 \parencite{oquab2023dinov2}. Die Merkmale pro Bild gehen in eine logistische Regression
+oder einen kNN-Klassifikator. DINOv2 lief auf dem GPUhub (A16), die anderen lokal.
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lccc}
+		\toprule
+		Verfahren & Genauigkeit & Bal. Genauigkeit & AUC \\
+		\midrule
+		Farbhistogramm HSV (a01) & $0.736 \pm 0.129$ & $0.720 \pm 0.146$ & 0.846 \\
+		ResNet-50 + log. Regression & $0.714 \pm 0.156$ & $0.686 \pm 0.174$ & 0.819 \\
+		ResNet-50 + kNN & $0.668 \pm 0.115$ & $0.672 \pm 0.117$ & 0.731 \\
+		CLIP ViT-B/32 + log. Regression & $0.795 \pm 0.066$ & $0.777 \pm 0.094$ & 0.844 \\
+		DINOv2 ViT-S/14 + log. Regression & $\mathbf{0.961 \pm 0.065}$ & $\mathbf{0.953 \pm 0.084}$ & \textbf{0.987} \\
+		\bottomrule
+	\end{tabular}
+	\caption{Eingefrorene Embeddings, 5-fache Kreuzvalidierung auf den Entwicklungsdaten
+		(\texttt{personal\_v2}).}
+	\label{tab:b01}
+\end{table}
+
+DINOv2 trennt die Katzen ohne jedes Nachtrainieren zu \SI{95}{\percent}, während CLIP und
+ResNet-50 kaum über dem Farbhistogramm liegen. Eine plausible Erklärung: CLIP und ImageNet-Netze
+sind auf die \emph{Kategorie} »Katze« ausgerichtet, die bei beiden gleich ist; DINOv2 behält
+feine Details einzelner Objekte wie das Fellmuster.
+\pending{Prüfen, ob DINOv2 den Hintergrund mitnutzt (Ausschnitt \expref{b03}, Grad-CAM \expref{b04}).}
 
 \section{Fine-Tuning mit Augmentierung (\expref{b02})}
 \pending{Transfer Learning, schrittweises Auftauen, Graustufen als IR-Ersatz.}

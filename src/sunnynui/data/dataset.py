@@ -1,18 +1,23 @@
 """Manifest and leak-free splits of the labelled personal photos (experiment e02).
 
-    uv run python -m sunnynui.data.dataset build            # manifest + frozen splits
-    uv run python -m sunnynui.data.dataset build --force    # rebuild splits (new version!)
+    uv run python -m sunnynui.data.dataset build --link-embeddings outputs/cache/<dinov2>.npz
+    uv run python -m sunnynui.data.dataset show [--version personal_v1]
 
-The manifest ``data/manifests/personal_v1.csv`` lists every photo in the class folders
+The manifest ``data/manifests/<version>.csv`` lists every photo in the class folders
 ``cat_sunny``, ``cat_nui`` and ``cat_together`` with its sha1, size, EXIF time and a
-perceptual hash. The splits file ``data/splits/personal_v1.csv`` adds ``group``, ``split``
+perceptual hash. The splits file ``data/splits/<version>.csv`` adds ``group``, ``split``
 (``dev``, ``test`` or ``together``) and ``fold`` (0-4 for dev, -1 otherwise).
 
 **Groups stop leakage.** Near-identical photos (bursts, edits, re-exports) in training and
 test would measure memorisation. Most photos lost their EXIF time on export, so photos are
 grouped when their difference hash differs in at most ``DHASH_MAX_BITS`` of 64 bits, or when
-both have EXIF times less than ``BURST_SECONDS`` apart. Splits never cut through a group -
-the personal-photo version of "split by visit" in CLAUDE.md.
+both have EXIF times less than ``BURST_SECONDS`` apart.
+
+Since ``personal_v2``, photos of the **same session** are linked too: the same spot,
+light and minute, but a different pose or framing, which the hash misses. These are linked
+when the cosine similarity of their DINOv2 features is at least ``LINK_SIM`` (chosen by
+looking at pairs, see docs/experiments/e03_session_leak.md). Splits never cut through a
+group - the personal-photo version of "split by visit" in CLAUDE.md.
 
 The test split (~20 %) is frozen: ``build`` refuses to overwrite the splits file unless
 ``--force`` is given, and a rebuilt split must get a new version name.
@@ -37,10 +42,22 @@ DHASH_MAX_BITS = 10
 BURST_SECONDS = 30
 N_FOLDS = 5
 SEED = 42
-VERSION = "personal_v1"
+LINK_SIM = 0.78
+# personal_v1 (e02): hash/time groups only; leaks same-session photos across folds (e03).
+VERSION = "personal_v2"
 ROOT = Path("data/raw/personal")
-MANIFEST = Path(f"data/manifests/{VERSION}.csv")
-SPLITS = Path(f"data/splits/{VERSION}.csv")
+
+
+def manifest_path(version: str = VERSION) -> Path:
+    return Path(f"data/manifests/{version}.csv")
+
+
+def splits_path(version: str = VERSION) -> Path:
+    return Path(f"data/splits/{version}.csv")
+
+
+MANIFEST = manifest_path()
+SPLITS = splits_path()
 
 
 def dhash(img: Image.Image, size: int = 8) -> int:
@@ -106,10 +123,20 @@ class _UnionFind:
         self.parent[self.find(a)] = self.find(b)
 
 
+def load_embeddings(path: Path) -> dict[str, np.ndarray]:
+    """Path -> feature vector from a feature cache (``outputs/cache/*.npz``)."""
+    with np.load(path) as z:
+        return dict(zip(z["paths"].tolist(), z["X"], strict=True))
+
+
 def assign_groups(
-    df: pd.DataFrame, max_bits: int = DHASH_MAX_BITS, burst_seconds: int = BURST_SECONDS
+    df: pd.DataFrame,
+    max_bits: int = DHASH_MAX_BITS,
+    burst_seconds: int = BURST_SECONDS,
+    embeddings: dict[str, np.ndarray] | None = None,
+    min_sim: float = LINK_SIM,
 ) -> np.ndarray:
-    """Group id per row: connected components of 'near-duplicate or same burst'."""
+    """Group id per row: connected components of 'near-duplicate, same burst or session'."""
     n = len(df)
     uf = _UnionFind(list(range(n)))
     hashes = np.array([int(h, 16) for h in df["dhash"]], dtype=np.uint64)
@@ -124,17 +151,32 @@ def assign_groups(
     for k in range(1, len(idx)):
         if (vals[k] - vals[k - 1]).total_seconds() <= burst_seconds:
             uf.union(idx[k - 1], idx[k])
+    if embeddings is not None:
+        missing = [p for p in df["path"] if p not in embeddings]
+        if missing:
+            raise ValueError(f"{len(missing)} photos have no embedding, e.g. {missing[0]}")
+        E = np.stack([embeddings[p] for p in df["path"]]).astype(float)
+        E /= np.linalg.norm(E, axis=1, keepdims=True)
+        sim = E @ E.T
+        for i, j in zip(*np.nonzero(np.triu(sim, k=1) >= min_sim), strict=True):
+            uf.union(int(i), int(j))
     roots = [uf.find(i) for i in range(n)]
     _, ids = np.unique(roots, return_inverse=True)
     return ids
 
 
-def make_splits(df: pd.DataFrame, n_folds: int = N_FOLDS, seed: int = SEED) -> pd.DataFrame:
+def make_splits(
+    df: pd.DataFrame,
+    n_folds: int = N_FOLDS,
+    seed: int = SEED,
+    embeddings: dict[str, np.ndarray] | None = None,
+    min_sim: float = LINK_SIM,
+) -> pd.DataFrame:
     """Add ``group``, ``split`` and ``fold``: ~1/n_folds test, the rest in n_folds folds."""
     from sklearn.model_selection import StratifiedGroupKFold
 
     out = df.copy()
-    out["group"] = assign_groups(out)
+    out["group"] = assign_groups(out, embeddings=embeddings, min_sim=min_sim)
     out["split"] = "together"
     out["fold"] = -1
     binary = out[out["label"].isin(BINARY)]
@@ -188,25 +230,31 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="write manifest and frozen splits")
     b.add_argument("--root", type=Path, default=ROOT)
+    b.add_argument("--version", default=VERSION)
+    b.add_argument("--link-embeddings", type=Path, help="feature cache (.npz) to link sessions")
+    b.add_argument("--link-sim", type=float, default=LINK_SIM)
     b.add_argument("--force", action="store_true", help="overwrite existing splits")
-    sub.add_parser("show", help="print the split summary")
+    show = sub.add_parser("show", help="print the split summary")
+    show.add_argument("--version", default=VERSION)
     args = ap.parse_args(argv)
 
     if args.cmd == "show":
-        print(summary(load_splits()))
+        print(summary(load_splits(splits_path(args.version))))
         return
-    if SPLITS.exists() and not args.force:
-        ap.exit(1, f"{SPLITS} exists and is frozen; use --force only with a new VERSION\n")
+    manifest, splits_file = manifest_path(args.version), splits_path(args.version)
+    if splits_file.exists() and not args.force:
+        ap.exit(1, f"{splits_file} exists and is frozen; build a new --version instead\n")
     df = scan(args.root)
     if df.empty:
         ap.exit(1, f"no labelled photos under {args.root}\n")
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(MANIFEST, index=False)
-    splits = make_splits(df)
-    SPLITS.parent.mkdir(parents=True, exist_ok=True)
-    splits.to_csv(SPLITS, index=False)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(manifest, index=False)
+    emb = load_embeddings(args.link_embeddings) if args.link_embeddings else None
+    splits = make_splits(df, embeddings=emb, min_sim=args.link_sim)
+    splits_file.parent.mkdir(parents=True, exist_ok=True)
+    splits.to_csv(splits_file, index=False)
     print(summary(splits))
-    print(f"-> {MANIFEST}\n-> {SPLITS}")
+    print(f"-> {manifest}\n-> {splits_file}")
 
 
 if __name__ == "__main__":

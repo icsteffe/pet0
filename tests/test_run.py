@@ -32,3 +32,16 @@ def test_unknown_method_is_an_error():
         assert "known" in str(e)
     else:
         raise AssertionError
+
+
+def test_embedding_method_runs_offline(photo_root, tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("timm")
+    monkeypatch.setattr(methods, "CACHE", tmp_path / "cache")
+    monkeypatch.setenv("PETS_DEVICE", "cpu")
+    splits = dataset.make_splits(dataset.scan(photo_root))
+    params = {"backbone": "resnet18", "pretrained": False, "max_side": 64}
+    conf = {"id": "b01", "method": "embedding", "params": params}
+    per_fold, oof = run.cross_validate(conf, splits, log=lambda *a: None)
+    assert len(per_fold) == dataset.N_FOLDS and oof["p_sunny"].between(0, 1).all()

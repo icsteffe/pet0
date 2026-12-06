@@ -22,11 +22,12 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 |---|---|---|---|
 | [e01](e01_labelling.md) | Labelling personal photos | done | 134 Sunny / 93 Nui / 50 together |
 | [e02](e02_splits_tracking.md) | Manifest, leak-free splits, W&B tracking, majority baseline | done | floor: acc 0.591, bal. acc 0.500 |
-| [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.686 ± 0.105, AUC 0.805 |
+| [e03](e03_session_leak.md) | Same-session leak → splits personal_v2; first GPUhub job | done | leak inflated deep features ~10 pp |
+| [a01](a01_color_hist.md) | Colour histogram + SVM | done | HSV: bal. acc 0.720 ± 0.146, AUC 0.846 |
 | a02 | SIFT + Bag of Visual Words + SVM | planned | |
 | a03 | HOG + LBP texture + SVM | planned | |
 | a04 | Haar-cascade cat-face crop vs full image | planned | |
-| b01 | Frozen embeddings (ResNet-50, DINOv2, CLIP) + linear probe / kNN | planned | |
+| [b01](b01_embeddings.md) | Frozen embeddings (ResNet-50, DINOv2, CLIP) + linear probe / kNN | done | DINOv2: bal. acc 0.953 ± 0.084, AUC 0.987 |
 | b02 | Fine-tuning with augmentation | planned | |
 | b03 | Detector crop (COCO "cat") as preprocessing | planned | |
 | b04 | Grad-CAM explanations | planned | |
@@ -35,6 +36,8 @@ on the frozen Luma test set (CLAUDE.md, gate 2) once Luma data exists.
 | c03 | Render the body model from Luma-like top-down views → 2D patch templates | planned | |
 | c04 | 2D fur-patch map in camera frames, matched against the templates | planned | |
 | c05 (stretch) | Pose fitting: render-and-compare of the 3D model to a frame | planned | |
+
+All numbers are on splits **personal_v2** (see e03); v1 numbers are kept only in e02/e03.
 
 Suggested order: e02 → a01 → b01 → a02 sweep → b02 (GPUhub) → b04 → c01–c04.
 

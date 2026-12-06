@@ -133,9 +133,63 @@ class ColorHist(FeatureMethod):
         return CalibratedClassifierCV(svc, ensemble=True, cv=5)
 
 
+class Embedding(FeatureMethod):
+    """b01: frozen pretrained backbone (any timm model) + linear probe or kNN.
+
+    The backbone's pooled features are cached per image, so changing the head or
+    its ``C`` / ``k`` reuses them. Runs on ``userenv.device()``: the A16 on GPUhub,
+    the CPU here.
+    """
+
+    feature_params = ("backbone", "max_side")
+
+    def _model(self):
+        if not hasattr(self, "_net"):
+            import timm
+
+            from sunnynui.utils import userenv
+
+            self._device = userenv.device()
+            name = self.params.get("backbone", "resnet50.a1_in1k")
+            pretrained = bool(self.params.get("pretrained", True))  # False: tests only
+            self._net = timm.create_model(name, pretrained=pretrained, num_classes=0).eval()
+            self._net.to(self._device)
+            cfg = timm.data.resolve_model_data_config(self._net)
+            self._transform = timm.data.create_transform(**cfg, is_training=False)
+        return self._net
+
+    def feature(self, rgb):
+        import torch
+        from PIL import Image
+
+        net = self._model()
+        x = self._transform(Image.fromarray(rgb)).unsqueeze(0).to(self._device)
+        with torch.inference_mode():
+            return net(x)[0].float().cpu().numpy()
+
+    def classifier(self):
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.neighbors import KNeighborsClassifier
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import Normalizer, StandardScaler
+
+        head = self.params.get("head", "logreg")
+        if head == "logreg":
+            clf = LogisticRegression(
+                C=float(self.params.get("C", 1.0)), class_weight="balanced", max_iter=5000
+            )
+            return make_pipeline(StandardScaler(), clf)
+        if head == "knn":
+            # cosine kNN: L2-normalise, then Euclidean distance ranks like cosine
+            knn = KNeighborsClassifier(n_neighbors=int(self.params.get("k", 5)), weights="distance")
+            return make_pipeline(Normalizer(), knn)
+        raise ValueError(f"unknown head {head}")
+
+
 METHODS = {
     "majority": Majority,
     "color_hist": ColorHist,
+    "embedding": Embedding,
 }
 
 

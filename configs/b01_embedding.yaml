@@ -1,0 +1,8 @@
+id: b01
+method: embedding
+params:
+  backbone: resnet50.a1_in1k   # also: vit_small_patch14_dinov2.lvd142m, vit_base_patch32_clip_224.laion2b
+  head: logreg                 # logreg | knn
+  C: 1.0                       # logreg
+  max_side: 512
+notes: Frozen pretrained embeddings + linear probe. Direct counterpart to a01/a02 and the first GPUhub job.

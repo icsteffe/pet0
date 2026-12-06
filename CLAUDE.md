@@ -45,7 +45,7 @@ dry-run 2 weeks) → 4 (auto-correct). Don't skip gates.
 
 **Exploratory experiments run in parallel with phase 0.** Tracks A (classic CV), B (deep
 learning) and C (3D body scan / fur-patch map) run on the labelled *personal* photos
-(`data/splits/personal_v1.csv`). Those numbers are a **dev benchmark only** and count toward no
+(`data/splits/personal_v2.csv`; v1 leaked same-session photos, see e03). Those numbers are a **dev benchmark only** and count toward no
 gate. Gate 2 is still measured on the frozen Luma test set. Roadmap: `docs/experiments/README.md`.
 
 ## Documentation (definition of done)

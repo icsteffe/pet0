@@ -35,3 +35,4 @@ wandb/
 /docs/build/
 /docs/report/img/private/
 /docs/slides/img/private/
+docs/**/*.aux

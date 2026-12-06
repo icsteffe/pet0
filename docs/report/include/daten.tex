@@ -14,27 +14,51 @@ unausgeglichen (\SI{59}{\percent} Sunny); berichtet wird deshalb zuerst die bala
 
 \section{Aufteilung und Datenlecks}
 Fotos, die kurz nacheinander entstanden sind, sehen fast gleich aus. Liegen sie in Training
-und Test, misst man Auswendiglernen statt Erkennen. Nur 16 der 277 Fotos tragen noch einen
-EXIF-Zeitstempel, weil die meisten über einen Messenger exportiert wurden. Deshalb werden Fotos
-zusätzlich über einen Wahrnehmungs-Hash (\emph{difference hash}, 64 Bit) verglichen: Unterscheiden
-sich zwei Hashes in höchstens 10 Bit oder liegen zwei Zeitstempel höchstens \SI{30}{\second}
-auseinander, gehören die Fotos zur selben Gruppe. Aufgeteilt wird nur nach Gruppen -- analog zur
-Aufteilung nach Besuch bei den Luma-Daten (\expref{e02}).
+und Test, misst man Wiedererkennen der Szene statt Erkennen der Katze. Aufgeteilt wird deshalb
+nach \emph{Gruppen} zusammengehöriger Fotos -- analog zur Aufteilung nach Besuch bei den Luma-Daten.
+
+Die erste Gruppierung (\texttt{personal\_v1}, \expref{e02}) fasste nur fast identische Bilder
+zusammen: Unterschied im Wahrnehmungs-Hash (\emph{difference hash}, 64 Bit) von höchstens
+10 Bit oder EXIF-Zeitstempel höchstens \SI{30}{\second} auseinander. Nur 16 der 277 Fotos tragen
+überhaupt noch einen Zeitstempel. Eine Prüfung mit dem nächsten Nachbarn im DINOv2-Merkmalsraum
+(\expref{e03}) zeigte, dass das nicht reicht: 20 von 181 Validierungsfotos hatten im Training ein
+Foto derselben Situation -- gleiche Pose, gleicher Ort, nur anders zugeschnitten. Bis zu einer
+Kosinus-Ähnlichkeit von etwa 0.78 gehörten alle geprüften Paare zur selben Situation.
+
+Die gültige Aufteilung \texttt{personal\_v2} verbindet deshalb zusätzlich alle Fotos mit
+DINOv2-Ähnlichkeit $\geq 0.78$. Der Test-Teil von v1 war nie ausgewertet worden.
 
 \begin{table}[htbp]
 	\centering
 	\begin{tabular}{lrrr}
 		\toprule
-		Teil                 & Sunny & Nui & Fotos \\
+		Teil                  & Sunny & Nui & Fotos \\
 		\midrule
 		Entwicklung (5 Folds) & 107   & 74  & 181   \\
-		Test (eingefroren)   & 27    & 19  & 46    \\
-		Beide Katzen         & \multicolumn{2}{c}{--} & 50 \\
+		Test (eingefroren)    & 27    & 19  & 46    \\
+		Beide Katzen          & \multicolumn{2}{c}{--} & 50 \\
 		\bottomrule
 	\end{tabular}
-	\caption{Aufteilung der persönlichen Fotos (Version \texttt{personal\_v1}).}
+	\caption{Aufteilung der persönlichen Fotos (Version \texttt{personal\_v2}).}
 	\label{tab:splits}
 \end{table}
 
-Es entstehen 233 Gruppen, 22 davon mit mehr als einem Foto. Die grösste umfasst 12 fast gleiche
-Aufnahmen derselben Serie. Keine Gruppe liegt in zwei Teilen oder zwei Folds.
+Es entstehen 137 Gruppen, 49 davon mit mehr als einem Foto; die grösste umfasst 12 Aufnahmen
+derselben Serie. Keine Gruppe liegt in zwei Teilen oder zwei Folds. Das Datenleck hatte die
+Deep-Learning-Ergebnisse um rund 10 Prozentpunkte geschönt (Tabelle~\ref{tab:leak}).
+
+\begin{table}[htbp]
+	\centering
+	\begin{tabular}{lcc}
+		\toprule
+		Verfahren (bal. Genauigkeit) & \texttt{personal\_v1} & \texttt{personal\_v2} \\
+		\midrule
+		Farbhistogramm HSV           & 0.686 & 0.720 \\
+		ResNet-50 + kNN              & 0.791 & 0.672 \\
+		CLIP + log. Regression       & 0.885 & 0.777 \\
+		DINOv2 + log. Regression     & 0.982 & 0.953 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Wirkung des Datenlecks: dieselben Verfahren auf beiden Aufteilungen.}
+	\label{tab:leak}
+\end{table}

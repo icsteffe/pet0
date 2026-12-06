@@ -13,11 +13,12 @@ umgerechnet und als gemeinsames 3D-Histogramm mit $8 \times 4 \times 4$ Klassen 
 		Verfahren                & Genauigkeit       & Bal. Genauigkeit  & AUC   \\
 		\midrule
 		Mehrheitsklasse (\expref{e02}) & $0.591 \pm 0.011$ & $0.500$           & 0.500 \\
-		Farbhistogramm HSV       & $0.724 \pm 0.093$ & $0.686 \pm 0.105$ & 0.805 \\
-		Farbhistogramm Lab       & $0.624 \pm 0.062$ & $0.566 \pm 0.085$ & 0.666 \\
+		Farbhistogramm HSV       & $0.736 \pm 0.129$ & $0.720 \pm 0.146$ & 0.846 \\
+		Farbhistogramm Lab (v1)  & $0.624 \pm 0.062$ & $0.566 \pm 0.085$ & 0.666 \\
 		\bottomrule
 	\end{tabular}
-	\caption{Farbhistogramme, 5-fache Kreuzvalidierung auf den Entwicklungsdaten.}
+	\caption{Farbhistogramme, 5-fache Kreuzvalidierung auf den Entwicklungsdaten
+		(\texttt{personal\_v2}; Lab nur auf v1 gemessen, dort klar schwächer als HSV).}
 	\label{tab:a01}
 \end{table}
 
